@@ -43,6 +43,16 @@
     "·" : {
       "shouldTranslate" : false
     },
+    "“%@” has no images to import." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”에 가져올 이미지가 없습니다."
+          }
+        }
+      }
+    },
     "“%@” is a folder, which has no pixels of its own. Paint on a layer inside it, or on the folder’s mask." : {
       "localizations" : {
         "ko" : {
@@ -98,6 +108,54 @@
     },
     "%" : {
       "shouldTranslate" : false
+    },
+    "%@ %@ is now available — you have %@. Would you like to download it now?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ is now available — you have %3$@. Would you like to download it now?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 버전을 사용할 수 있습니다. 현재 버전은 %3$@입니다. 지금 다운로드하시겠습니까?"
+          }
+        }
+      }
+    },
+    "%@ %@ is ready to install — you have %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ is ready to install — you have %3$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 버전을 설치할 준비가 되었습니다. 현재 버전은 %3$@입니다."
+          }
+        }
+      }
+    },
+    "%@ × %@ in at %lld DPI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ × %2$@ in at %3$lld DPI"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ in, %3$lld DPI"
+          }
+        }
+      }
     },
     "%@ color" : {
       "localizations" : {
@@ -243,7 +301,7 @@
       "shouldTranslate" : false
     },
     "×" : {
-
+      "shouldTranslate" : false
     },
     "1 more tab" : {
       "localizations" : {
@@ -276,10 +334,34 @@
       }
     },
     "16 bits per channel" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채널당 16비트"
+          }
+        }
+      }
+    },
+    "16-Bit" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16비트"
+          }
+        }
+      }
     },
     "16-bit layer: keeps 16 bits a channel" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16비트 레이어: 채널당 16비트를 유지합니다"
+          }
+        }
+      }
     },
     "100%" : {
       "shouldTranslate" : false
@@ -290,6 +372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "버전 1보다 조금 강합니다. 아래 슬라이더로도 현재 결과에는 한참 못 미칩니다."
+          }
+        }
+      }
+    },
+    "A new version of %@ is available!" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 새 버전을 사용할 수 있습니다."
           }
         }
       }
@@ -854,6 +946,16 @@
         }
       }
     },
+    "Automatically download and install updates in the future" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 업데이트를 자동으로 다운로드하여 설치"
+          }
+        }
+      }
+    },
     "B" : {
       "shouldTranslate" : false
     },
@@ -1005,7 +1107,14 @@
       }
     },
     "Black Level" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검정 레벨"
+          }
+        }
+      }
     },
     "Blacks" : {
       "localizations" : {
@@ -1141,7 +1250,14 @@
       }
     },
     "Blur only the colors, keeping the layer's outline and transparency as they are" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이어의 윤곽과 투명도는 그대로 두고 색상만 흐리게 합니다"
+          }
+        }
+      }
     },
     "Boost" : {
       "localizations" : {
@@ -1205,7 +1321,14 @@
       }
     },
     "Break the lines into beads where the picture is darker than this, blending into solid lines where it's brighter" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그림이 이 값보다 어두운 곳에서는 선을 구슬처럼 끊고, 밝은 곳에서는 이어진 선으로 섞습니다"
+          }
+        }
+      }
     },
     "Break the lines into glowing beads" : {
       "extractionState" : "stale",
@@ -1239,7 +1362,14 @@
       }
     },
     "Brighter than white kept · Transparency kept" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "흰색보다 밝은 빛 유지 · 투명도 유지"
+          }
+        }
+      }
     },
     "Brightness added by this wheel." : {
       "localizations" : {
@@ -1252,7 +1382,14 @@
       }
     },
     "Brings back detail in bright areas the camera partly clipped" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라에서 일부 클리핑된 밝은 영역의 세부를 되살립니다"
+          }
+        }
+      }
     },
     "Brush" : {
       "localizations" : {
@@ -1490,7 +1627,14 @@
       }
     },
     "Choose a JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) file." : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG, PNG, HEIC, HEIF, TIFF, WebP 또는 Photoshop(PSD) 파일을 선택하십시오."
+          }
+        }
+      }
     },
     "Choose a JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) file." : {
       "extractionState" : "stale",
@@ -1544,10 +1688,24 @@
       }
     },
     "Choose the lines' color" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선 색상을 선택하십시오."
+          }
+        }
+      }
     },
     "Choose the screen's color" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 색상을 선택하십시오."
+          }
+        }
+      }
     },
     "Choose the vignette color" : {
       "localizations" : {
@@ -1710,7 +1868,14 @@
       }
     },
     "Click or drag to move the view" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클릭하거나 드래그하여 보기를 이동합니다"
+          }
+        }
+      }
     },
     "Click the canvas to sample" : {
       "localizations" : {
@@ -2078,7 +2243,18 @@
         }
       }
     },
+    "Color Picker (Dark Color)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색상 피커(어두운 색상)"
+          }
+        }
+      }
+    },
     "Color Picker (Dither Dark Color)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2089,6 +2265,7 @@
       }
     },
     "Color Picker (Dither Light Color)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2124,6 +2301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "색상 피커(그레이디언트 맵 어두운 영역)"
+          }
+        }
+      }
+    },
+    "Color Picker (Light Color)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색상 피커(밝은 색상)"
           }
         }
       }
@@ -2190,7 +2377,14 @@
       }
     },
     "Color Split" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색상 분리"
+          }
+        }
+      }
     },
     "Color that fills transparent areas" : {
       "localizations" : {
@@ -2378,10 +2572,24 @@
       }
     },
     "Convert to 8-Bit" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8비트로 변환"
+          }
+        }
+      }
     },
     "Convert to 16-Bit" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16비트로 변환"
+          }
+        }
+      }
     },
     "Copy" : {
       "extractionState" : "manual",
@@ -2466,7 +2674,14 @@
       }
     },
     "Couldn’t export" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보낼 수 없습니다"
+          }
+        }
+      }
     },
     "Couldn’t export JPEG" : {
       "extractionState" : "stale",
@@ -2774,6 +2989,7 @@
       }
     },
     "Dark" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2805,7 +3021,14 @@
       }
     },
     "Darker or lighter before the lines are drawn" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선을 그리기 전에 더 어둡게 하거나 밝게 합니다"
+          }
+        }
+      }
     },
     "Darks" : {
       "localizations" : {
@@ -3066,7 +3289,14 @@
       }
     },
     "Depth" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비트 심도"
+          }
+        }
+      }
     },
     "Deselect" : {
       "extractionState" : "manual",
@@ -3161,7 +3391,14 @@
       }
     },
     "Displace" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변위"
+          }
+        }
+      }
     },
     "Distance" : {
       "localizations" : {
@@ -3591,7 +3828,14 @@
       }
     },
     "Draw no line where the picture is darker than this, leaving the screen dark" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그림이 이 값보다 어두운 곳에는 선을 그리지 않아 화면이 어둡게 남습니다"
+          }
+        }
+      }
     },
     "Draw the marks for the light tones on the dark color, like a glowing screen" : {
       "localizations" : {
@@ -3978,16 +4222,45 @@
       }
     },
     "Export %@" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@로 내보내기"
+          }
+        }
+      }
     },
     "Export As" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기 형식"
+          }
+        }
+      }
     },
     "Export As…" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기 형식…"
+          }
+        }
+      }
     },
     "Export Background" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기 배경"
+          }
+        }
+      }
     },
     "Export JPEG" : {
       "extractionState" : "manual",
@@ -4484,7 +4757,14 @@
       }
     },
     "Format" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "형식"
+          }
+        }
+      }
     },
     "Free" : {
       "extractionState" : "manual",
@@ -4926,7 +5206,14 @@
       }
     },
     "HDR layer: keeps light brighter than white, shown as white" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 레이어: 흰색보다 밝은 빛을 유지하며, 화면에는 흰색으로 표시됩니다"
+          }
+        }
+      }
     },
     "Height" : {
       "localizations" : {
@@ -4939,7 +5226,14 @@
       }
     },
     "Height in pixels; the width follows, keeping the proportions" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "높이(픽셀)입니다. 비율을 유지하도록 폭이 함께 바뀝니다"
+          }
+        }
+      }
     },
     "Hex" : {
       "localizations" : {
@@ -5095,7 +5389,14 @@
       }
     },
     "Highlight Recovery" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝은 영역 복구"
+          }
+        }
+      }
     },
     "Highlights" : {
       "localizations" : {
@@ -5148,7 +5449,14 @@
       }
     },
     "How bright the lines are where the picture is black, so they show even over black" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그림이 검정인 곳의 선 밝기입니다. 검정 위에서도 선이 보이게 합니다"
+          }
+        }
+      }
     },
     "How far a color may be from the picked ones and still be selected" : {
       "localizations" : {
@@ -5231,7 +5539,14 @@
       }
     },
     "How far the brightness is smoothed before it displaces the lines, from sharp ridges to rounded hills" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선을 밀어내기 전에 밝기를 매끄럽게 하는 정도입니다. 날카로운 능선부터 둥근 언덕까지 조절합니다"
+          }
+        }
+      }
     },
     "How much of each pixel's error spreads to its neighbors. Less gives flatter areas" : {
       "localizations" : {
@@ -5244,7 +5559,14 @@
       }
     },
     "How much of the gap a bright line fills; dimmer parts draw it thinner" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝은 선이 선 사이 간격을 채우는 정도입니다. 어두운 부분일수록 선이 가늘어집니다"
+          }
+        }
+      }
     },
     "How much of the profile distortion correction is applied." : {
       "localizations" : {
@@ -5735,6 +6057,26 @@
         }
       }
     },
+    "Install and Relaunch" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 후 다시 실행"
+          }
+        }
+      }
+    },
+    "Install Update" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 설치"
+          }
+        }
+      }
+    },
     "Inverse" : {
       "localizations" : {
         "ko" : {
@@ -5809,7 +6151,14 @@
       }
     },
     "Keep the 16-bit layers' full precision, in a file about twice the size" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16비트 레이어의 정밀도를 그대로 유지합니다. 파일 크기는 약 두 배가 됩니다"
+          }
+        }
+      }
     },
     "Keep the source moving with the brush between strokes; off starts every stroke at the source point" : {
       "localizations" : {
@@ -6076,7 +6425,14 @@
       }
     },
     "Lift the lines where the picture is bright, or lower them when negative, so they swell into its shapes" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그림이 밝은 곳에서 선을 들어 올리고 음수이면 내려서, 선이 그림의 형태를 따라 부풀게 합니다"
+          }
+        }
+      }
     },
     "Lifts or lowers the brightest tones." : {
       "localizations" : {
@@ -6996,8 +7352,25 @@
         }
       }
     },
+    "More" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
+        }
+      }
+    },
     "More formats" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 형식"
+          }
+        }
+      }
     },
     "More ink (darker) or less before dithering" : {
       "localizations" : {
@@ -7232,7 +7605,14 @@
       }
     },
     "Move the red and blue apart, for colored fringes on the lines" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빨강과 파랑을 서로 벌려 선에 색 번짐을 만듭니다"
+          }
+        }
+      }
     },
     "Moves the picture left or right." : {
       "localizations" : {
@@ -7276,10 +7656,24 @@
       }
     },
     "Navigator" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내비게이터"
+          }
+        }
+      }
     },
     "Navigator (300% and above)" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내비게이터(300% 이상)"
+          }
+        }
+      }
     },
     "Nearest" : {
       "extractionState" : "manual",
@@ -7573,7 +7967,14 @@
       }
     },
     "Not available for this camera" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 카메라에서는 사용할 수 없습니다"
+          }
+        }
+      }
     },
     "Not enough unselected, opaque image pixels to synthesize a fill. Use a smaller selection with some surrounding image." : {
       "localizations" : {
@@ -8108,8 +8509,25 @@
         }
       }
     },
-    "Other formats: PDF%@" : {
-
+    "Other formats: PDF" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 형식: PDF"
+          }
+        }
+      }
+    },
+    "Other formats: PDF, and EXR to keep light brighter than white" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 형식: PDF, 그리고 흰색보다 밝은 빛을 유지하는 EXR"
+          }
+        }
+      }
     },
     "Outer Glow" : {
       "localizations" : {
@@ -8163,7 +8581,14 @@
       }
     },
     "Page" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지"
+          }
+        }
+      }
     },
     "Paint" : {
       "localizations" : {
@@ -8244,6 +8669,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "붙여넣기"
+          }
+        }
+      }
+    },
+    "Pasted Image" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "붙여넣은 이미지"
           }
         }
       }
@@ -8445,7 +8880,14 @@
       }
     },
     "Preserve Transparency" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투명도 유지"
+          }
+        }
+      }
     },
     "Preserves colored edges while color noise is reduced." : {
       "localizations" : {
@@ -8701,7 +9143,7 @@
       }
     },
     "px" : {
-
+      "shouldTranslate" : false
     },
     "Quality" : {
       "localizations" : {
@@ -8939,6 +9381,16 @@
         }
       }
     },
+    "Remind Me Later" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 알림"
+          }
+        }
+      }
+    },
     "Remove" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9022,7 +9474,14 @@
       }
     },
     "Removes the lens's distortion and vignetting" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "렌즈의 왜곡과 비네팅을 제거합니다"
+          }
+        }
+      }
     },
     "Rename Layer" : {
       "localizations" : {
@@ -9514,7 +9973,14 @@
       }
     },
     "Scale the export: the document stays as it is" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보낼 이미지의 크기를 조정합니다. 문서는 그대로 유지됩니다"
+          }
+        }
+      }
     },
     "Scale width and height together, about the center" : {
       "localizations" : {
@@ -9522,6 +9988,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중심을 기준으로 폭과 높이를 함께 조절합니다"
+          }
+        }
+      }
+    },
+    "Scanlines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스캔라인"
           }
         }
       }
@@ -10177,6 +10654,16 @@
         }
       }
     },
+    "Skip This Version" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전 건너뛰기"
+          }
+        }
+      }
+    },
     "Smear" : {
       "localizations" : {
         "ko" : {
@@ -10239,7 +10726,14 @@
       }
     },
     "Smoothness" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매끄러움"
+          }
+        }
+      }
     },
     "Smooths colored speckles." : {
       "localizations" : {
@@ -10262,7 +10756,14 @@
       }
     },
     "Smooths grain, at the cost of fine detail" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노이즈를 매끄럽게 합니다. 대신 미세한 세부가 줄어듭니다"
+          }
+        }
+      }
     },
     "Smudge" : {
       "localizations" : {
@@ -10327,7 +10828,14 @@
       }
     },
     "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) files from Finder." : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "놓은 항목 중 일부를 읽을 수 없습니다. Finder에서 JPEG, PNG, HEIC, HEIF, TIFF, WebP 또는 Photoshop(PSD) 파일을 드래그하십시오."
+          }
+        }
+      }
     },
     "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) files from Finder." : {
       "extractionState" : "stale",
@@ -10413,7 +10921,7 @@
       }
     },
     "sRGB" : {
-
+      "shouldTranslate" : false
     },
     "sRGB · Transparent" : {
       "localizations" : {
@@ -11036,7 +11544,14 @@
       }
     },
     "Thickness" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두께"
+          }
+        }
+      }
     },
     "This adjustment type isn’t supported and was skipped." : {
       "localizations" : {
@@ -11059,7 +11574,14 @@
       }
     },
     "This file has no lens profile" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 렌즈 프로필이 없습니다"
+          }
+        }
+      }
     },
     "This import exceeds the current %lld-megapixel document budget or %@-pixel side limit." : {
       "localizations" : {
@@ -11185,7 +11707,14 @@
       }
     },
     "Threshold" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한계값"
+          }
+        }
+      }
     },
     "Tint" : {
       "localizations" : {
@@ -11434,7 +11963,14 @@
       }
     },
     "Transparency kept · sRGB" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투명도 유지 · sRGB"
+          }
+        }
+      }
     },
     "Transparent" : {
       "extractionState" : "manual",
@@ -11932,6 +12468,16 @@
         }
       }
     },
+    "What’s new" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 기능"
+          }
+        }
+      }
+    },
     "White" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12004,7 +12550,14 @@
       }
     },
     "Width in pixels; the height follows, keeping the proportions" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폭(픽셀)입니다. 비율을 유지하도록 높이가 함께 바뀝니다"
+          }
+        }
+      }
     },
     "Wobble" : {
       "localizations" : {
@@ -12130,7 +12683,14 @@
       }
     },
     "Zoom in (⌘+), now %@. At 100%% each pixel of the export is one pixel of the screen" : {
-
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확대(⌘+), 현재 %@. 100%%에서는 내보낼 이미지의 한 픽셀이 화면의 한 픽셀입니다"
+          }
+        }
+      }
     },
     "Zoom in (⌘+), now %@. At 100%% each pixel of the JPEG is one pixel of the screen, as on the canvas" : {
       "extractionState" : "stale",

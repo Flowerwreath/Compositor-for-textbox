@@ -281,7 +281,7 @@ enum ColorPickerTarget: Equatable {
         case .gradientMap(let highlights):
             return highlights ? String(localized: "Color Picker (Gradient Map Highlights)") : String(localized: "Color Picker (Gradient Map Shadows)")
         case .vignette: return String(localized: "Color Picker (Vignette Color)")
-        case .dither(let light): return light ? String(localized: "Color Picker (Dither Light Color)") : String(localized: "Color Picker (Dither Dark Color)")
+        case .dither(let light): return light ? String(localized: "Color Picker (Light Color)") : String(localized: "Color Picker (Dark Color)")
         case .dialog(let title): return String(localized: "Color Picker (\(title))")
         }
     }

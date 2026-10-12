@@ -185,13 +185,13 @@ struct NativeLayerList: NSViewRepresentable {
             menu.addItem(mergeItem)
 
             // 7b. Convert to 16-Bit / Convert to 8-Bit
-            let depthTitle = session.activeLayer?.asset?.deep == nil ? "Convert to 16-Bit" : "Convert to 8-Bit"
+            let depthTitle = session.activeLayer?.asset?.deep == nil ? String(localized: "Convert to 16-Bit") : String(localized: "Convert to 8-Bit")
             let depthItem = NSMenuItem(title: depthTitle, action: #selector(convertDepthAction), keyEquivalent: "")
             depthItem.target = self
             depthItem.isEnabled = validateMenuItem(depthItem)
             // An HDR layer can go to 16 bits as well as to 8.
             if session.activeLayer?.asset?.isHDR == true {
-                let sixteenItem = NSMenuItem(title: "Convert to 16-Bit", action: #selector(convertHDRToSixteenAction), keyEquivalent: "")
+                let sixteenItem = NSMenuItem(title: String(localized: "Convert to 16-Bit"), action: #selector(convertHDRToSixteenAction), keyEquivalent: "")
                 sixteenItem.target = self
                 sixteenItem.isEnabled = validateMenuItem(sixteenItem)
                 menu.addItem(sixteenItem)
@@ -1449,6 +1449,6 @@ extension ImageLayer {
     /// once it's rasterized to 8.
     var depthLabel: String? {
         guard let asset, asset.deep != nil, liveText == nil, adjustment == nil, !isGroup else { return nil }
-        return asset.isHDR ? "HDR" : "16-Bit"
+        return asset.isHDR ? "HDR" : String(localized: "16-Bit")
     }
 }

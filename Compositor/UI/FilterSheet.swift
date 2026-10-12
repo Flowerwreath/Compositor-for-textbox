@@ -285,9 +285,9 @@ struct FilterSheet: View {
         .fixedSize()
         if lines.colors == .twoColors {
             HStack(spacing: 8) {
-                Text("Dark")
+                Text(String(localized: "Dither dark color", defaultValue: "Dark"))
                 swatch(lines.dark, help: "Choose the screen's color") { session.openDitherColorPicker(light: false) }
-                Text("Light").padding(.leading, 10)
+                Text(String(localized: "Dither light color", defaultValue: "Light")).padding(.leading, 10)
                 swatch(lines.light, help: "Choose the lines' color") { session.openDitherColorPicker(light: true) }
                 Spacer()
             }

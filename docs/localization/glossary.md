@@ -37,6 +37,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Save / Save As | 저장 / 다른 이름으로 저장 | mac |
 | Save Project / Save Project As | 프로젝트 저장 / 다른 이름으로 프로젝트 저장 | |
 | Export / Export PNG / Export JPEG | 내보내기 / PNG로 내보내기 / JPEG로 내보내기 | PS |
+| Export As / Export (format) | 내보내기 형식 / (형식)로 내보내기 | PS |
 | Import / Import Images | 가져오기 / 이미지 가져오기 | PS |
 | Import Photoshop File | Photoshop 파일 가져오기 | |
 | Revert | 되돌리기 | PS |
@@ -44,6 +45,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Don’t Save | 저장 안 함 | mac |
 | Untitled | 제목 없음 | mac |
 | Check for Updates | 업데이트 확인 | mac |
+| Install Update / Install and Relaunch / Remind Me Later / Skip This Version | 업데이트 설치 / 설치 후 다시 실행 / 나중에 알림 / 이 버전 건너뛰기 | Sparkle 한국어판을 다듬음 |
 | Hide Compositor / Hide Others / Show All | Compositor 가리기 / 기타 가리기 / 모두 보기 | mac |
 | Toggle Fullscreen | 전체 화면 전환 | 자체(macOS는 상황에 따라 "전체 화면 시작/해제", 이 앱은 고정 문구) |
 | Keyboard Shortcuts | 키보드 단축키 | PS |
@@ -79,6 +81,8 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Canvas extension (color) | 캔버스 확장 (색상) | PS |
 | Anchor | 기준점 | PS |
 | Resample | 리샘플링 | PS |
+| 16-Bit / 8-Bit, Convert to 16-Bit | 16비트 / 8비트, 16비트로 변환 | PS |
+| Depth (비트 심도) | 비트 심도 | PS |
 | Resolution | 해상도 | PS |
 | Crop | 자르기 | PS |
 | Trim | 재단 | PS |
@@ -204,6 +208,10 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Filter / Last Filter | 필터 / 마지막 필터 | PS |
 | Gaussian Blur / Motion Blur | 가우시안 흐림 효과 / 동작 흐림 효과 | PS |
 | Add Noise | 노이즈 추가 | PS |
+| Scanlines | 스캔라인 | 자체 |
+| Displace / Threshold | 변위 / 한계값 | PS |
+| Preserve Transparency | 투명도 유지 | PS |
+| Color Split / Black Level / Smoothness | 색상 분리 / 검정 레벨 / 매끄러움 | 자체 |
 | Vignette | 비네팅 | CR(Camera Raw 표와 통일) |
 | Bloom / Glow | 블룸 / 글로 | 자체 |
 | Dither | 디더 | PS |
@@ -281,6 +289,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Noise Reduction / Color Detail / Color Smoothness | 노이즈 감소 / 색상 세부 / 색상 매끄러움 | CR |
 | Luminance Detail / Luminance Contrast | 광도 세부 / 광도 대비 | CR |
 | Optics / Remove Chromatic Aberration / Defringe | 광학 / 색수차 제거 / 프린지 제거 | CR |
+| Highlight Recovery | 밝은 영역 복구 | 확인 필요 |
 | Remove Distortion / Vignetting | 왜곡 제거 / 비네팅 | CR |
 | Geometry / Upright / Guided | 기하학 / 업라이트 / 안내 | CR, G 확인 |
 | Perspective / Rectilinear | 원근 / 직선 | CR, G 확인 |
@@ -297,6 +306,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | 영어 | 한국어 | 비고 |
 |---|---|---|
 | Show Transform Controls | 변형 컨트롤 표시 | PS |
+| Navigator | 내비게이터 | PS |
 | Light Gray / Light Blue / Light Red / Green (격자 색) | 밝은 회색 / 밝은 파랑 / 밝은 빨강 / 녹색 | PS |
 | Lines / Dashed Lines / Dots (격자 스타일) | 선 / 점선 / 점 | PS |
 | Subdivisions / Gridline every | 세분 / 격자선 간격 | PS |
