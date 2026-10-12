@@ -383,6 +383,7 @@ final class EditorSession {
         guard brushStroke == nil, warpStroke == nil, levels == nil else { return }
         if id != activeLayerID { commitTransform(); resolveGradient() }
         activeLayerID = id
+        revealActiveLayer()
     }
     func selectTool(_ value: NavigationTool) {
         if tool != value, !finishText() { return }
@@ -679,6 +680,16 @@ final class EditorSession {
 
     func endEdit() { history.end(document: document, selection: activeLayerID) }
     var activeLayer: ImageLayer? { document?.layers.first { $0.id == activeLayerID } }
+    /// How the Layers panel looks: grayed for what lasts (a dialog, a pending transform, crop or gradient, a long
+    /// operation), but not for what only lasts while the mouse is down (a stroke, a move or Auto Select drag, moving
+    /// pixels) or for a moment's work, which flashed the whole panel gray for a frame. `canEditLayers` still blocks
+    /// layer changes through all of them; the panel's actions check it themselves.
+    var layersLookEditable: Bool {
+        selectionAmountOperation == nil && colorRange == nil && textDraft == nil && document != nil && !showsBusy
+            && !isImporting && !showsNewDocument && !showsImporter && renamingLayerID == nil
+            && transformEdit?.persistent != true && cropRect == nil && gradientEdit == nil
+            && hueSaturation == nil && levels == nil && filterEdit == nil && adjustmentEditingID == nil
+    }
     var canEditLayers: Bool {
         _ = showsBusy
         return selectionAmountOperation == nil && colorRange == nil && textDraft == nil && document != nil && brushStroke == nil && warpStroke == nil && !isProjectBusy && !isImporting && !showsNewDocument && !showsImporter && renamingLayerID == nil && transformEdit == nil && cropRect == nil && gradientEdit == nil && pixelMove == nil && hueSaturation == nil && levels == nil && filterEdit == nil && adjustmentEditingID == nil
@@ -798,6 +809,22 @@ final class EditorSession {
     private var pendingImports: [ImportRequest] = []
 
     func importImages(_ urls: [URL], at point: CGPoint? = nil) async {
+        // A folder brings in the images directly inside it, in name order. Its sandbox grant covers them, so it's
+        // held until they're all in.
+        var folders: [URL] = []
+        var empty: [String] = []
+        let urls = urls.flatMap { url -> [URL] in
+            guard ImageFolder.matches(url) else { return [url] }
+            if url.startAccessingSecurityScopedResource() { folders.append(url) }
+            let images = ImageFolder.images(in: url)
+            if images.isEmpty { empty.append(url.lastPathComponent) }
+            return images
+        }
+        defer { for folder in folders { folder.stopAccessingSecurityScopedResource() } }
+        if !empty.isEmpty {
+            let message = empty.map { "“\($0)” has no images to import." }.joined(separator: "\n")
+            importError = [importError, message].compactMap { $0 }.joined(separator: "\n\n")
+        }
         guard !urls.isEmpty else { return }
         if brushStroke != nil { await finishBrush() }
         cancelCrop()
@@ -837,11 +864,10 @@ final class EditorSession {
                     guard let settings = await developRaw(url) else { continue }
                     defer { if rawImporting { endRawDevelop() } }
                     // Seconds of work: off the main actor, or pressing Import freezes the window.
-                    guard let developed = await RawImporter.Queue.shared.develop(url, settings: settings, limit: nil)
+                    // A 16-bit layer: a RAW's latitude stays for later Levels, Curves and Camera Raw (`DeepLayer`).
+                    guard let developed = await RawImporter.Queue.shared.develop(url, settings: settings, limit: nil, sixteenBit: true)
                     else { throw ImageImportError.unreadable }
-                    let thumbnail = try PixelAdjust.thumbnail(of: developed)
-                    insert(ImportedImage(image: developed, thumbnail: thumbnail,
-                                         name: url.deletingPathExtension().lastPathComponent), centeredAt: point)
+                    insert(try DeepLayer.asset(developed, name: url.deletingPathExtension().lastPathComponent), centeredAt: point)
                 } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .svg) == true {
                     let asset = try await ImageImporter.shared.decodeSVG(url, fitting: document?.size,
                                                                          remainingPixels: DocumentLimits.documentPixelBudget - usedPixels)

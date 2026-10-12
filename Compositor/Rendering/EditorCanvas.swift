@@ -64,6 +64,8 @@ final class CanvasView: NSView {
     private var lastDragPoint: CGPoint?
     /// Where a middle-button pan last was (see otherMouseDown).
     private var middlePanPoint: CGPoint?
+    /// A middle-button zoom with Command or Control held: where it started, and the zoom then.
+    private var middleZoom: (start: CGPoint, zoom: CGFloat)?
     /// Where Shift was last pressed in the stroke in progress (or where the stroke started, if it was held then):
     /// the line the stroke is kept on while Shift stays down.
     private var brushAxisAnchor: CGPoint?
@@ -1500,7 +1502,7 @@ final class CanvasView: NSView {
         hoverTrackingArea = area
     }
     private func updateBrushCursor() {
-        let shows = session.tool.isBrushTool && !spaceHeld && !picking && middlePanPoint == nil
+        let shows = session.tool.isBrushTool && !spaceHeld && !picking && middlePanPoint == nil && middleZoom == nil
         let diameter = session.brushStroke?.settings.diameter ?? session.brushSettings.diameter
         // Clone Stamp also marks where it is copying from and, between strokes, previews inside
         // the circle what a click would stamp there.
@@ -2036,26 +2038,41 @@ final class CanvasView: NSView {
         lastDragPoint = point
         redrawRulers()
     }
-    /// The middle button pans from any tool, without reaching for Space or the Hand tool. It keeps
-    /// its own drag point so it can't disturb whatever the left button is in the middle of.
+    /// The middle button pans from any tool, without reaching for Space or the Hand tool, and with Command or Control
+    /// held zooms, as in Blender: up zooms in, down out, about where it was pressed. It keeps its own drag point so it
+    /// can't disturb whatever the left button is in the middle of.
     private func panPoint(of event: NSEvent) -> CGPoint { convert(event.locationInWindow, from: nil) }
     override func otherMouseDown(with event: NSEvent) {
         guard event.buttonNumber == 2, session.document != nil else { super.otherMouseDown(with: event); return }
-        middlePanPoint = panPoint(of: event)
+        let point = panPoint(of: event)
+        if !event.modifierFlags.intersection([.command, .control]).isEmpty {
+            middleZoom = (point, session.viewport.zoom)
+            Self.zoomInCursor.set()
+        } else {
+            middlePanPoint = point
+            NSCursor.closedHand.set()
+        }
         if session.tool.isBrushTool { updateBrushCursor() }
-        NSCursor.closedHand.set()
     }
     override func otherMouseDragged(with event: NSEvent) {
-        guard let last = middlePanPoint else { super.otherMouseDragged(with: event); return }
         let point = panPoint(of: event)
+        if let zoom = middleZoom {
+            // The view is flipped, so up is toward smaller y. Doubling for every 100 points, as the Zoom tool drags.
+            let factor = pow(2, (zoom.start.y - point.y) / 100)
+            session.zoom(to: zoom.zoom * factor, anchor: zoom.start)
+            (factor < 1 ? Self.zoomOutCursor : Self.zoomInCursor).set()
+            return
+        }
+        guard let last = middlePanPoint else { super.otherMouseDragged(with: event); return }
         session.viewport.translate(by: CGSize(width: point.x - last.x, height: point.y - last.y))
         middlePanPoint = point
         redrawRulers()
     }
     override func otherMouseUp(with event: NSEvent) {
-        guard middlePanPoint != nil else { super.otherMouseUp(with: event); return }
+        guard middlePanPoint != nil || middleZoom != nil else { super.otherMouseUp(with: event); return }
         middlePanPoint = nil
-        // The closed hand was set directly, so put the tool's own cursor back rather than waiting
+        middleZoom = nil
+        // The hand or magnifier was set directly, so put the tool's own cursor back rather than waiting
         // for the next move.
         refreshLassoCursor(event.modifierFlags)
         if session.tool.isBrushTool { updateBrushCursor() }
@@ -2731,6 +2748,8 @@ extension CanvasView {
         session.effectsPreviews.prepare(layers: document.layers)
         let byID = Dictionary(uniqueKeysWithValues: document.layers.map { ($0.id, $0) })
         let ids = document.renderLayers.map(\.id)
+        // With an HDR layer, what an adjustment works on may be brighter than white (`GPUAdjustment.apply`).
+        let hasHDR = document.layers.contains { $0.asset?.isHDR == true }
         // Clipping stacks, as `LiveMaskRenderer.prepareStacks` finds them.
         var stacks: [UUID: [UUID]] = [:], stacked = Set<UUID>()
         for (index, base) in ids.enumerated() where byID[base]?.maskSourceID == nil && byID[base]?.adjustment == nil {
@@ -3033,6 +3052,12 @@ extension CanvasView {
             let placed: CIImage?
             if let shaped = session.shapeTransformPreview(for: layer, transform: transform) {
                 placed = placement.place(shaped, transform: transform)
+            } else if let asset = layer.asset, session.hueSaturation?.previewImage(for: layer.id) == nil,
+                      session.levels?.previewImage(for: layer.id) == nil, session.filterEdit?.previewImage(for: layer.id) == nil,
+                      let hdr = DeepLayer.canvasImage(asset) {
+                // An HDR layer from its own pixels, so an adjustment over it can bring its highlights into view; the screen
+                // still shows anything brighter than white as white.
+                placed = placement.place(hdr, transform: transform)
             } else if let raster = layer.asset?.raster, session.hueSaturation?.previewImage(for: layer.id) == nil,
                       session.levels?.previewImage(for: layer.id) == nil, session.filterEdit?.previewImage(for: layer.id) == nil {
                 placed = placement.place(raster, transform: transform)
@@ -3049,7 +3074,8 @@ extension CanvasView {
         }
         // An adjustment re-colors what's under it, through its own mask and its folders' masks, at its opacity.
         func adjusted(_ below: CIImage, by layer: ImageLayer, adjustment: LayerAdjustment, folders: Bool) -> CIImage? {
-            guard var changed = GPUAdjustment.apply(adjustment, to: below, scale: placement.scale, mapping: placement.mapping)
+            guard var changed = GPUAdjustment.apply(adjustment, to: below, scale: placement.scale, mapping: placement.mapping,
+                                                    hdr: hasHDR)
             else { return nil }
             // In a blend mode, the adjusted colors blend with the ones under them at full coverage, and the original
             // coverage comes back after — as LiveMaskRenderer does, so soft edges aren't thickened.

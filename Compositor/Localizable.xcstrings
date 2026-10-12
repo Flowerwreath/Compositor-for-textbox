@@ -99,17 +99,6 @@
     "%" : {
       "shouldTranslate" : false
     },
-    "%@ × %@ px · sRGB" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ × %2$@ px · sRGB"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%@ color" : {
       "localizations" : {
         "ko" : {
@@ -253,6 +242,9 @@
       },
       "shouldTranslate" : false
     },
+    "×" : {
+
+    },
     "1 more tab" : {
       "localizations" : {
         "ko" : {
@@ -282,6 +274,12 @@
           }
         }
       }
+    },
+    "16 bits per channel" : {
+
+    },
+    "16-bit layer: keeps 16 bits a channel" : {
+
     },
     "100%" : {
       "shouldTranslate" : false
@@ -881,6 +879,7 @@
       }
     },
     "Background for transparency" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -1004,6 +1003,9 @@
           }
         }
       }
+    },
+    "Black Level" : {
+
     },
     "Blacks" : {
       "localizations" : {
@@ -1138,6 +1140,9 @@
         }
       }
     },
+    "Blur only the colors, keeping the layer's outline and transparency as they are" : {
+
+    },
     "Boost" : {
       "localizations" : {
         "ko" : {
@@ -1199,7 +1204,11 @@
         }
       }
     },
+    "Break the lines into beads where the picture is darker than this, blending into solid lines where it's brighter" : {
+
+    },
     "Break the lines into glowing beads" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -1229,6 +1238,9 @@
         }
       }
     },
+    "Brighter than white kept · Transparency kept" : {
+
+    },
     "Brightness added by this wheel." : {
       "localizations" : {
         "ko" : {
@@ -1238,6 +1250,9 @@
           }
         }
       }
+    },
+    "Brings back detail in bright areas the camera partly clipped" : {
+
     },
     "Brush" : {
       "localizations" : {
@@ -1474,7 +1489,11 @@
         }
       }
     },
+    "Choose a JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) file." : {
+
+    },
     "Choose a JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) file." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -1523,6 +1542,12 @@
           }
         }
       }
+    },
+    "Choose the lines' color" : {
+
+    },
+    "Choose the screen's color" : {
+
     },
     "Choose the vignette color" : {
       "localizations" : {
@@ -1683,6 +1708,9 @@
           }
         }
       }
+    },
+    "Click or drag to move the view" : {
+
     },
     "Click the canvas to sample" : {
       "localizations" : {
@@ -2161,6 +2189,9 @@
         }
       }
     },
+    "Color Split" : {
+
+    },
     "Color that fills transparent areas" : {
       "localizations" : {
         "ko" : {
@@ -2346,6 +2377,12 @@
         }
       }
     },
+    "Convert to 8-Bit" : {
+
+    },
+    "Convert to 16-Bit" : {
+
+    },
     "Copy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2428,7 +2465,11 @@
         }
       }
     },
+    "Couldn’t export" : {
+
+    },
     "Couldn’t export JPEG" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2733,7 +2774,6 @@
       }
     },
     "Dark" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2763,6 +2803,9 @@
           }
         }
       }
+    },
+    "Darker or lighter before the lines are drawn" : {
+
     },
     "Darks" : {
       "localizations" : {
@@ -3022,6 +3065,9 @@
         }
       }
     },
+    "Depth" : {
+
+    },
     "Deselect" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3113,6 +3159,9 @@
           }
         }
       }
+    },
+    "Displace" : {
+
     },
     "Distance" : {
       "localizations" : {
@@ -3541,6 +3590,9 @@
         }
       }
     },
+    "Draw no line where the picture is darker than this, leaving the screen dark" : {
+
+    },
     "Draw the marks for the light tones on the dark color, like a glowing screen" : {
       "localizations" : {
         "ko" : {
@@ -3924,6 +3976,18 @@
           }
         }
       }
+    },
+    "Export %@" : {
+
+    },
+    "Export As" : {
+
+    },
+    "Export As…" : {
+
+    },
+    "Export Background" : {
+
     },
     "Export JPEG" : {
       "extractionState" : "manual",
@@ -4419,6 +4483,9 @@
         }
       }
     },
+    "Format" : {
+
+    },
     "Free" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4858,6 +4925,9 @@
         }
       }
     },
+    "HDR layer: keeps light brighter than white, shown as white" : {
+
+    },
     "Height" : {
       "localizations" : {
         "ko" : {
@@ -4867,6 +4937,9 @@
           }
         }
       }
+    },
+    "Height in pixels; the width follows, keeping the proportions" : {
+
     },
     "Hex" : {
       "localizations" : {
@@ -5021,6 +5094,9 @@
         }
       }
     },
+    "Highlight Recovery" : {
+
+    },
     "Highlights" : {
       "localizations" : {
         "ko" : {
@@ -5070,6 +5146,9 @@
           }
         }
       }
+    },
+    "How bright the lines are where the picture is black, so they show even over black" : {
+
     },
     "How far a color may be from the picked ones and still be selected" : {
       "localizations" : {
@@ -5151,6 +5230,9 @@
         }
       }
     },
+    "How far the brightness is smoothed before it displaces the lines, from sharp ridges to rounded hills" : {
+
+    },
     "How much of each pixel's error spreads to its neighbors. Less gives flatter areas" : {
       "localizations" : {
         "ko" : {
@@ -5160,6 +5242,9 @@
           }
         }
       }
+    },
+    "How much of the gap a bright line fills; dimmer parts draw it thinner" : {
+
     },
     "How much of the profile distortion correction is applied." : {
       "localizations" : {
@@ -5703,6 +5788,7 @@
       }
     },
     "JPEG Background" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -5721,6 +5807,9 @@
           }
         }
       }
+    },
+    "Keep the 16-bit layers' full precision, in a file about twice the size" : {
+
     },
     "Keep the source moving with the brush between strokes; off starts every stroke at the source point" : {
       "localizations" : {
@@ -5985,6 +6074,9 @@
           }
         }
       }
+    },
+    "Lift the lines where the picture is bright, or lower them when negative, so they swell into its shapes" : {
+
     },
     "Lifts or lowers the brightest tones." : {
       "localizations" : {
@@ -6904,6 +6996,9 @@
         }
       }
     },
+    "More formats" : {
+
+    },
     "More ink (darker) or less before dithering" : {
       "localizations" : {
         "ko" : {
@@ -7136,6 +7231,9 @@
         }
       }
     },
+    "Move the red and blue apart, for colored fringes on the lines" : {
+
+    },
     "Moves the picture left or right." : {
       "localizations" : {
         "ko" : {
@@ -7176,6 +7274,12 @@
           }
         }
       }
+    },
+    "Navigator" : {
+
+    },
+    "Navigator (300% and above)" : {
+
     },
     "Nearest" : {
       "extractionState" : "manual",
@@ -7467,6 +7571,9 @@
           }
         }
       }
+    },
+    "Not available for this camera" : {
+
     },
     "Not enough unselected, opaque image pixels to synthesize a fill. Use a smaller selection with some surrounding image." : {
       "localizations" : {
@@ -8001,6 +8108,9 @@
         }
       }
     },
+    "Other formats: PDF%@" : {
+
+    },
     "Outer Glow" : {
       "localizations" : {
         "ko" : {
@@ -8051,6 +8161,9 @@
           }
         }
       }
+    },
+    "Page" : {
+
     },
     "Paint" : {
       "localizations" : {
@@ -8331,6 +8444,9 @@
         }
       }
     },
+    "Preserve Transparency" : {
+
+    },
     "Preserves colored edges while color noise is reduced." : {
       "localizations" : {
         "ko" : {
@@ -8583,6 +8699,9 @@
           }
         }
       }
+    },
+    "px" : {
+
     },
     "Quality" : {
       "localizations" : {
@@ -8901,6 +9020,9 @@
           }
         }
       }
+    },
+    "Removes the lens's distortion and vignetting" : {
+
     },
     "Rename Layer" : {
       "localizations" : {
@@ -9390,6 +9512,9 @@
           }
         }
       }
+    },
+    "Scale the export: the document stays as it is" : {
+
     },
     "Scale width and height together, about the center" : {
       "localizations" : {
@@ -10113,6 +10238,9 @@
         }
       }
     },
+    "Smoothness" : {
+
+    },
     "Smooths colored speckles." : {
       "localizations" : {
         "ko" : {
@@ -10132,6 +10260,9 @@
           }
         }
       }
+    },
+    "Smooths grain, at the cost of fine detail" : {
+
     },
     "Smudge" : {
       "localizations" : {
@@ -10195,7 +10326,11 @@
         }
       }
     },
+    "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) files from Finder." : {
+
+    },
     "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) files from Finder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -10276,6 +10411,9 @@
           }
         }
       }
+    },
+    "sRGB" : {
+
     },
     "sRGB · Transparent" : {
       "localizations" : {
@@ -10897,6 +11035,9 @@
         }
       }
     },
+    "Thickness" : {
+
+    },
     "This adjustment type isn’t supported and was skipped." : {
       "localizations" : {
         "ko" : {
@@ -10916,6 +11057,9 @@
           }
         }
       }
+    },
+    "This file has no lens profile" : {
+
     },
     "This import exceeds the current %lld-megapixel document budget or %@-pixel side limit." : {
       "localizations" : {
@@ -11039,6 +11183,9 @@
           }
         }
       }
+    },
+    "Threshold" : {
+
     },
     "Tint" : {
       "localizations" : {
@@ -11285,6 +11432,9 @@
           }
         }
       }
+    },
+    "Transparency kept · sRGB" : {
+
     },
     "Transparent" : {
       "extractionState" : "manual",
@@ -11853,6 +12003,9 @@
         }
       }
     },
+    "Width in pixels; the height follows, keeping the proportions" : {
+
+    },
     "Wobble" : {
       "localizations" : {
         "ko" : {
@@ -11976,7 +12129,11 @@
         }
       }
     },
+    "Zoom in (⌘+), now %@. At 100%% each pixel of the export is one pixel of the screen" : {
+
+    },
     "Zoom in (⌘+), now %@. At 100%% each pixel of the JPEG is one pixel of the screen, as on the canvas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {

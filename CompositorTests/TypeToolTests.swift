@@ -542,7 +542,7 @@ struct TypeToolTests {
         #expect(pixels.red > 50 && pixels.dark > 50)
 
         let snapshot = try #require(session.projectSnapshot())
-        #expect(snapshot.manifest.version == 12)
+        #expect(snapshot.manifest.version == ProjectManifest.current)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("TextColors-\(UUID()).comp")
         defer { try? FileManager.default.removeItem(at: url) }
         try await ProjectStore.shared.save(snapshot, to: url)
@@ -1036,7 +1036,7 @@ struct TypeToolTests {
         session.textDraft?.style = try verticalStyle()
         #expect(session.finishText())
         let snapshot = try #require(session.projectSnapshot())
-        #expect(snapshot.manifest.version == 12)
+        #expect(snapshot.manifest.version == 14)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Vertical-\(UUID()).comp")
         defer { try? FileManager.default.removeItem(at: url) }
         try await ProjectStore.shared.save(snapshot, to: url)
@@ -1045,7 +1045,12 @@ struct TypeToolTests {
         let style = try #require(reopened.activeLayer?.liveText?.style)
         let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(style)) as? [String: Any])
         #expect(json["orientation"] as? String == "Vertical")
+        // This fork saved orientation as version 12 before upstream's 16-bit layers took that number.
         var legacy = snapshot.manifest
+        legacy.version = 12
+        try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
+        let earlier = try await ProjectStore.shared.load(from: url)
+        #expect(earlier.manifest.layers.first { $0.text != nil }?.text?.orientation == .vertical)
         legacy.version = 11
         try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
         do {

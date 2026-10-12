@@ -3,13 +3,20 @@
   <channel>
     <title>Compositor</title>
     <item>
-      <title>Version 1.4.7</title>
-      <pubDate>Thu, 08 Oct 2026 10:23:57 +0000</pubDate>
-      <sparkle:version>42</sparkle:version>
-      <sparkle:shortVersionString>1.4.7</sparkle:shortVersionString>
+      <title>Version 1.4.10</title>
+      <pubDate>Sun, 11 Oct 2026 18:20:35 +0000</pubDate>
+      <sparkle:version>45</sparkle:version>
+      <sparkle:shortVersionString>1.4.10</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/robbietilton/Compositor/releases/tag/v1.4.7</link>
-      <enclosure url="https://github.com/robbietilton/Compositor/releases/download/v1.4.7/Compositor.dmg" sparkle:edSignature="lq6FNj88m8o+2j+ru5aXti+660++DnNqLD07h/nKNZC7P1os2fYAFFs0PkS6CL0WuqLhSpa16rmtCyPFnJGNDw==" length="6832545" type="application/octet-stream"/>
+      <link>https://github.com/robbietilton/Compositor/releases/tag/v1.4.10</link>
+      <changes><![CDATA[Spot Healing and Content-Aware Fill rebuilt: edges and texture carry on through what's removed
+Import a folder of images as layers, from Import Image or by dropping it on the canvas, a tab or the Dock
+Gaussian Blur: Preserve Transparency, and solid edges for a picture filling the canvas
+RAW develop adds Noise Reduction, Lens Correction and Highlight Recovery
+Opens HEIF photos from Canon, Sony and Fuji cameras (.hif, .heif)
+The Layers panel keeps everything inside it at its narrowest
+A new app icon]]></changes>
+      <enclosure url="https://github.com/robbietilton/Compositor/releases/download/v1.4.10/Compositor.dmg" sparkle:edSignature="PeNk0AaelF3JSqEiEwB1SSHd96aOpeWkilnboVABITjT+MjoiwDuFCL6B/1HezNfFNfBRiF58OicrAQO08VdCw==" length="8052868" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>

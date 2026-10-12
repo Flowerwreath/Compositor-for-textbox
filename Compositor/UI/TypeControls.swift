@@ -140,7 +140,7 @@ struct TypeControls: View {
                         .help("Rotation, in degrees clockwise")
                         .accessibilityLabel("Angle")
                 }
-            }.scrollIndicators(.hidden)
+            }.scrollIndicators(.never)
             if session.textDraft != nil {
                 Button("Cancel") { session.cancelText() }
                 Button("Done") { _ = session.finishText() }
