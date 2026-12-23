@@ -11,4 +11,11 @@ struct UpdateCheckTests {
         let environment = ProcessInfo.processInfo.environment
         #expect(environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil)
     }
+
+    /// Upstream's feed would offer its own build, which lacks this fork's text box and Korean. A merge can bring it back.
+    @Test func theForkDoesNotFollowUpstreamsUpdateFeed() {
+        #expect(Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") == nil)
+        #expect(Bundle.main.object(forInfoDictionaryKey: "SUEnableAutomaticChecks") as? Bool != true)
+        #expect(!CompositorSettingsView.Page.shown.contains(.updates))
+    }
 }

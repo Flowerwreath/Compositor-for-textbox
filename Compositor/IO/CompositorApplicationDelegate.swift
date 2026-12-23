@@ -13,6 +13,14 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
         return environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil
             || NSClassFromString("XCTestCase") != nil
     }
+    /// Whether this build has an update feed. The fork ships without one: upstream's offers upstream's own builds, which
+    /// would replace the fork's text box, vertical text and Korean. Without a feed nothing about updates is shown.
+    static let hasUpdateFeed: Bool = {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "UpdateFeedURL") != nil { return true }
+        #endif
+        return Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
+    }()
     /// Checks the update feed and installs new versions (Sparkle), offering each one with what's new listed in it.
     /// Started only after launch: its first-run prompt, shown during launch, kept the editor window from ever opening.
     private let updateDriver = UpdateDriver()
@@ -119,7 +127,7 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
             // Ready for the first canvas, without the window having waited for it.
             _ = GPUCanvasRenderer.shared
             // Not while tests host the app: an update out since this build would come up as a modal alert and stop them.
-            guard !Self.runsTests else { return }
+            guard Self.hasUpdateFeed, !Self.runsTests else { return }
             do { try self?.updater.start() } catch { NSLog("Sparkle didn't start: \(error)") }
             #if DEBUG
             // Trying an update against a local feed: check straight away.

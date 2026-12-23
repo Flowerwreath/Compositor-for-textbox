@@ -5,6 +5,8 @@ struct CompositorSettingsView: View {
     enum Page: String, CaseIterable {
         case general = "General", shortcuts = "Shortcuts", filters = "Filters", updates = "Updates"
 
+        static var shown: [Page] { CompositorApplicationDelegate.hasUpdateFeed ? allCases : allCases.filter { $0 != .updates } }
+
         var symbol: String {
             switch self {
             case .general: "gearshape"
@@ -21,7 +23,7 @@ struct CompositorSettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                ForEach(Page.allCases, id: \.self) { tab in
+                ForEach(Page.shown, id: \.self) { tab in
                     Button {
                         page = tab
                     } label: {
@@ -49,8 +51,10 @@ struct CompositorSettingsView: View {
                     .disabled(page != .shortcuts).allowsHitTesting(page == .shortcuts).accessibilityHidden(page != .shortcuts)
                 FilterSettingsPage(settings: .shared).opacity(page == .filters ? 1 : 0)
                     .disabled(page != .filters).allowsHitTesting(page == .filters).accessibilityHidden(page != .filters)
-                UpdateSettings(updater: updater).opacity(page == .updates ? 1 : 0).allowsHitTesting(page == .updates)
-                    .accessibilityHidden(page != .updates)
+                if Page.shown.contains(.updates) {
+                    UpdateSettings(updater: updater).opacity(page == .updates ? 1 : 0).allowsHitTesting(page == .updates)
+                        .accessibilityHidden(page != .updates)
+                }
             }
         }
         .frame(width: 560, height: 580)

@@ -139,7 +139,9 @@ struct CompositorApp: App {
                 // Grouped: a commands builder takes at most ten items.
                 Group {
                     CommandGroup(after: .appInfo) {
-                        Button("Check for Updates…") { applicationDelegate.updater.checkForUpdates() }
+                        if CompositorApplicationDelegate.hasUpdateFeed {
+                            Button("Check for Updates…") { applicationDelegate.updater.checkForUpdates() }
+                        }
                     }
                     CommandGroup(after: .toolbar) {
                         Button("Search Commands…") {
