@@ -3,21 +3,38 @@ import SwiftUI
 /// How the tool rail lays out its tools: one column as it always has, or two for a rail about half as tall when one
 /// doesn't fit.
 enum ToolRailLayout {
+    /// The tools by what they're for: moving and selecting, changing pixels, adding shapes and text, looking around.
+    /// Each group but the last holds an even number, so two columns split at the same places as one.
+    static let groups: [[NavigationTool]] = [
+        [.move, .marquee, .lasso, .wand],
+        [.crop, .brush, .spotHealing, .cloneStamp, .blur, .gradient],
+        [.shape, .type],
+        [.eyedropper, .hand, .zoom],
+    ]
     static let buttonSize: CGFloat = 36
     static let columnSpacing: CGFloat = 8
-    static let rowSpacing: CGFloat = 10
-    static let topPadding: CGFloat = 16
-    static let bottomPadding: CGFloat = 12
+    /// The line between two groups, with the space around it.
+    static let dividerHeight: CGFloat = 9
+    static let paletteSpacing: CGFloat = 6
+    static let topPadding: CGFloat = 6
+    static let bottomPadding: CGFloat = 6
 
     /// 56 pt in one column; 92 in two (two buttons, the gap between them and 6 pt margins each side).
     static func width(columns: Int) -> CGFloat {
         columns >= 2 ? buttonSize * 2 + columnSpacing + 12 : 56
     }
 
-    /// How tall the rail's contents are: a row of buttons and a gap for each row of tools, then the color swatches.
+    /// How tall the rail's contents are: a row of buttons for each row of tools, the lines between groups, then the
+    /// color swatches. One column fits the window's default size.
     static func height(tools: Int, columns: Int) -> CGFloat {
         let rows = CGFloat(rows(Array(repeating: .move, count: tools), columns: columns).count)
-        return topPadding + rows * (buttonSize + rowSpacing) + ColorPaletteControls.height + bottomPadding
+        return topPadding + rows * buttonSize + CGFloat(groups.count - 1) * dividerHeight
+            + paletteSpacing + ColorPaletteControls.height + bottomPadding
+    }
+
+    /// Whether a line goes under this row: it ends a group, and another follows.
+    static func endsGroup(_ row: [NavigationTool]) -> Bool {
+        groups.dropLast().contains { $0.last == row.last }
     }
 
     /// The tools in rows of `columns`, in the rail's order read left to right.
@@ -58,12 +75,12 @@ struct ToolRailStack: View {
     @Bindable var session: EditorSession
     let columns: Int
 
-    static let tools = NavigationTool.allCases.filter { $0 != .idle }
+    static let tools = ToolRailLayout.groups.flatMap { $0 }
 
     var body: some View {
         let width = ToolRailLayout.width(columns: columns)
         let twoColumns = columns >= 2
-        VStack(spacing: ToolRailLayout.rowSpacing) {
+        VStack(spacing: 0) {
             ForEach(Array(ToolRailLayout.rows(Self.tools, columns: columns).enumerated()), id: \.offset) { _, row in
                 HStack(spacing: ToolRailLayout.columnSpacing) {
                     ForEach(row, id: \.self) { toolButton($0) }
@@ -71,8 +88,13 @@ struct ToolRailStack: View {
                 // A lone last tool stays in the left column.
                 .frame(width: twoColumns ? ToolRailLayout.buttonSize * 2 + ToolRailLayout.columnSpacing : ToolRailLayout.buttonSize,
                        alignment: .leading)
+                if ToolRailLayout.endsGroup(row) {
+                    Rectangle().fill(CompositorAppearance.ink.opacity(0.12))
+                        .frame(width: ToolRailLayout.buttonSize - 12, height: 1)
+                        .frame(height: ToolRailLayout.dividerHeight)
+                }
             }
-            ColorPaletteControls(session: session)
+            ColorPaletteControls(session: session).padding(.top, ToolRailLayout.paletteSpacing)
         }
         .padding(.top, ToolRailLayout.topPadding).padding(.bottom, ToolRailLayout.bottomPadding)
         .frame(width: width)

@@ -55,7 +55,7 @@ struct CameraRawControls: View {
                   ? "Tones from black on the left to white on the right: blacks, shadows, midtones, highlights, whites. Control-click to show the vectorscope."
                   : "Hue around the wheel, saturation outward from the center. Control-click to show the histogram.")
             Text(readout)
-                .font(.caption.monospacedDigit())
+                .font(CompositorText.detail.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .help("Red, green, and blue of the pixel under the pointer.")
         }
@@ -129,7 +129,7 @@ struct CameraRawControls: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: expanded.contains(section) ? "chevron.down" : "chevron.right")
-                            .font(.caption.weight(.semibold))
+                            .font(CompositorText.detail.weight(.semibold))
                             .frame(width: 12)
                         Text(section.displayName).font(.headline)
                     }
@@ -236,7 +236,7 @@ struct CameraRawControls: View {
             }
             if session.filterEdit?.samplesWhiteBalance == true {
                 Text("Click the original layer. Click the eyedropper again to stop.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(CompositorText.detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             slider("Temperature", \.temperature, range: CameraRawSettings.toneRange, decimals: 0, clipping: nil,
                    track: .temperature, help: "Shifts the picture from blue to yellow.")

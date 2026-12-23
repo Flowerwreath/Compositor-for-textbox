@@ -1,10 +1,24 @@
 import SwiftUI
 
+/// The three sizes the editor's text comes in, so bars and panels read as one. Nothing meant to be read is smaller
+/// than `detail`.
+enum CompositorText {
+    /// A bar's or a panel's name.
+    static let title = Font.system(size: 13, weight: .semibold)
+    /// Controls and their labels.
+    static let control = Font.system(size: 12)
+    /// Notes, units and values beside a control.
+    static let detail = Font.system(size: 11)
+}
+
 /// Shared metrics keep tool switching from changing typography or canvas layout.
 enum ToolHeaderStyle {
     static let height: CGFloat = 42
-    static let titleFont = Font.system(size: 13, weight: .semibold)
-    static let controlFont = Font.system(size: 12)
+    static let titleFont = CompositorText.title
+    static let controlFont = CompositorText.control
+    /// The gap between one control and the next, and a slider's length.
+    static let spacing: CGFloat = 12
+    static let sliderWidth: CGFloat = 76
     /// Number boxes sized for their digits, at the bar's 12-point text (7.6 points a digit) and a field border's 8 points
     /// of padding: three for a selection's amounts, five for the zoom.
     static let threeDigits: CGFloat = 31
@@ -65,6 +79,9 @@ extension View {
             Text(unit).scrubbable(sensitivity: sensitivity, value: scrubValue, range: range, step: step)
         }
     }
+
+    /// A whole bar that scrolls in a window too narrow for it, for one with nothing to keep in place at its end.
+    func toolHeaderScroll() -> some View { ToolHeaderScroll { self }.padding(.trailing, 8) }
 
     func toolHeaderBar() -> some View {
         font(ToolHeaderStyle.controlFont)

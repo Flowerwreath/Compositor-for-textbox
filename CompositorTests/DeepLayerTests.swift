@@ -236,6 +236,20 @@ struct DeepLayerTests {
         #expect(Set(try row(whole)[64..<192]).count > 100, "the moved pixels kept their fine steps")
     }
 
+    /// Layer via Cut takes the pixels off a 16-bit layer for good, so the layer it makes is 16-bit too.
+    @Test func layerViaCutKeepsSixteenBits() async throws {
+        let (session, url) = try await importedSession()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let source = try #require(session.activeLayer?.id)
+        session.setSelection(DocumentSelection(path: CGPath(rect: CGRect(x: 64, y: 0, width: 128, height: Self.height), transform: nil),
+                                               antialiased: false, feather: 0), name: "Middle")
+        await session.layerViaCut()
+        let cut = try #require(session.activeLayer)
+        #expect(cut.id != source)
+        #expect(Set(try row(try #require(cut.asset?.deep, "the new layer is 16-bit"))).count > 100, "with its fine steps")
+        #expect(session.document?.layers.first { $0.id == source }?.asset?.deep != nil, "and so is what's left")
+    }
+
     @Test func mergingKeepsSixteenBits() async throws {
         let (session, url) = try await importedSession()
         defer { try? FileManager.default.removeItem(at: url) }

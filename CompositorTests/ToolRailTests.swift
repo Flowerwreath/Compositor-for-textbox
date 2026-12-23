@@ -23,6 +23,22 @@ struct ToolRailTests {
         #expect(ToolRailLayout.rows([], columns: 2).isEmpty)
     }
 
+    /// The rail lists its tools by group, so one left out of the groups would have no button.
+    @Test func everyToolIsInAGroupInTheToolsOrder() {
+        #expect(ToolRailLayout.groups.flatMap { $0 } == tools)
+        #expect(ToolRailLayout.groups.dropLast().allSatisfy { $0.count.isMultiple(of: 2) }, "a line under a half-filled row")
+        for columns in [1, 2] {
+            let ends = ToolRailLayout.rows(tools, columns: columns).filter(ToolRailLayout.endsGroup)
+            #expect(ends.count == ToolRailLayout.groups.count - 1, "\(columns) columns")
+        }
+    }
+
+    /// The default window is 780 points tall: less its toolbar (52 at most), the tool's options (42), the status bar (30)
+    /// and the lines between them, 654 are left.
+    @Test func oneColumnFitsTheDefaultWindow() {
+        #expect(ToolRailLayout.height(tools: tools.count, columns: 1) <= 654)
+    }
+
     @Test func railIsAsWideAsItsColumnsAndShorterInTwo() {
         let session = EditorSession()
         func size(_ columns: Int) -> CGSize {

@@ -28,7 +28,7 @@ struct TransformInspector: View {
               .accessibilityIdentifier("transformAutoSelect")
           Toggle("Show Controls", isOn: $session.showsTransformControls)
               .help("Show the transform box and handles (⌘H). When hidden, drag anywhere to move the layer.")
-          ScrollView(.horizontal) {
+          ToolHeaderScroll {
             HStack(spacing: 12) {
             HStack(spacing: 12) {
                 field("X", value: value.origin.x) { $0.origin.x = $1 }.fixedSize()
@@ -52,7 +52,7 @@ struct TransformInspector: View {
                     change { $0.sampling = sampling }
                 })) {
                     ForEach(LayerSampling.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                }.frame(width: 170)
+                }.fixedSize()
                 ToolHeaderPill(segmentWidth: 34) {
                     Button { change { $0.flipX.toggle() } } label: {
                         Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right")
@@ -79,8 +79,7 @@ struct TransformInspector: View {
             }
             .disabled(!session.canStartWarp)
             }
-                .padding(.horizontal, 18)
-          }.scrollIndicators(.never)
+          }
           }
           // Only an edit that waits for them — typed values, ⌘T, a distortion — has anything to cancel or apply. A
           // handle drag applies itself on release, and ghosted buttons after it read as the pixels being resampled,
@@ -92,6 +91,8 @@ struct TransformInspector: View {
               Button("Apply") { session.commitTransform(); releaseFocus() }.configuredNativeShortcut(.return)
                   .disabled(session.transformEdit == nil).accessibilityIdentifier("applyTransform")
           }
+          // No room kept for them while they're unseen: that room pushed Align and Warp out of the window.
+          .fixedSize().frame(width: pending ? nil : 0, alignment: .trailing).clipped()
           .opacity(pending ? 1 : 0).allowsHitTesting(pending).accessibilityHidden(!pending)
           .animation(.easeOut(duration: 0.12), value: pending)
         }.padding(.trailing, 18).toolHeaderBar().releasesFocusOnCommit(session)
@@ -166,7 +167,7 @@ struct TransformValueField: View {
     @FocusState private var focused: Bool
     var body: some View {
         HStack(spacing: 4) {
-            Text(L10n.text(label)).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.text(label)).foregroundStyle(.secondary)
                 .scrubbable(sensitivity: 1, value: Binding(get: { value }, set: { newValue in
                     change(newValue)
                     text = Self.formatted(Double(newValue))
@@ -191,7 +192,7 @@ struct TransformValueField: View {
                                 change(CGFloat(stepped))
                                 text = Self.formatted(stepped)
                             })
-            if let suffix { Text(suffix).font(.caption).foregroundStyle(.secondary) }
+            if let suffix { Text(suffix).foregroundStyle(.secondary) }
         }
     }
     private func sync() { text = Self.formatted(Double(value)) }

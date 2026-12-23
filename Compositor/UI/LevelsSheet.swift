@@ -29,7 +29,7 @@ struct LevelsSheet: View {
             VStack(spacing: 0) {
                 histogram.frame(height: 150).background(.black.opacity(light ? 0.06 : 0.25))
                     .overlay(alignment: .topLeading) {
-                        if edit?.histogramReady != true { Text("Loading histogram…").font(.caption).padding(8) }
+                        if edit?.histogramReady != true { Text("Loading histogram…").font(CompositorText.detail).padding(8) }
                     }
                 handles(output: false).frame(height: 20)
             }
@@ -51,7 +51,7 @@ struct LevelsSheet: View {
                 field("Output white", value(\.outputWhite), decimals: 0)
             }
             HStack {
-                Text("Sample").font(.caption).foregroundStyle(.secondary)
+                Text("Sample").font(CompositorText.detail).foregroundStyle(.secondary)
                 ForEach(LevelsSample.allCases, id: \.self) { mode in
                     Button {
                         edit?.sampleMode = edit?.sampleMode == mode ? nil : mode
@@ -63,10 +63,10 @@ struct LevelsSheet: View {
             }
             if let mode = edit?.sampleMode {
                 Text("Click the original layer to set \(mode.displayName.lowercased()). Click the eyedropper again to stop.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CompositorText.detail).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Auto").font(.caption).foregroundStyle(.secondary)
+                Text("Auto").font(CompositorText.detail).foregroundStyle(.secondary)
                 HStack {
                     ForEach(LevelsAuto.allCases, id: \.self) { mode in
                         Button(mode.displayName) { session.autoLevels(mode) }
@@ -80,7 +80,7 @@ struct LevelsSheet: View {
                 })).configuredNativeShortcut("p", modifiers: .option)
             }
             Text(session.adjustmentOriginal != nil ? "Underlying pixels · alpha-weighted histogram" : session.selection == nil ? "Original pixels · alpha-weighted histogram" : "Original pixels · selection and alpha-weighted histogram")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(CompositorText.detail).foregroundStyle(.secondary)
             Divider()
             HStack {
                 Button("Cancel") { session.cancelLevels() }.configuredNativeShortcut(.escape)
@@ -96,7 +96,7 @@ struct LevelsSheet: View {
     private func field(_ name: LocalizedStringResource, _ binding: Binding<Double>, decimals: Int) -> some View {
         let range: ClosedRange<Double> = name.key == "Gamma" ? 0.1...9.99 : 0...255
         return VStack(alignment: .leading, spacing: 5) {
-            Text(name).font(.caption).foregroundStyle(.secondary)
+            Text(name).font(CompositorText.detail).foregroundStyle(.secondary)
                 .scrubbable(sensitivity: decimals == 0 ? 1 : 0.01, value: binding, range: range)
             TextField(String(localized: name), value: binding, format: .number.precision(.fractionLength(decimals)))
                 .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 80)

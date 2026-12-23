@@ -256,7 +256,7 @@ private struct NewTabDropSlot: View {
     /// Shared with the bar around it, which takes the same drop, so the slot lights up wherever on the bar it's headed.
     @Binding var targeted: Bool
     var body: some View {
-        Label("New", systemImage: "plus")
+        Label(String(localized: "New project (drop)", defaultValue: "New"), systemImage: "plus")
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 14).frame(height: 28)
             .background(targeted ? Color.accentColor.opacity(0.3) : CompositorAppearance.ink.opacity(0.04), in: Capsule())

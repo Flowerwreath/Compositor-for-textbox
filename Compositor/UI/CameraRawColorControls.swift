@@ -38,7 +38,7 @@ struct CameraRawCurveControls: View {
             } else {
                 if let point = selectedPoint {
                     Text("In \(Int((point.x * 255).rounded()))   Out \(Int((point.y * 255).rounded()))")
-                        .font(.caption.monospacedDigit())
+                        .font(CompositorText.detail.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .help("Input and output of the selected curve point.")
                 }
@@ -472,13 +472,13 @@ struct CameraRawGradingControls: View {
     private func wheel(_ title: LocalizedStringResource, _ key: WritableKeyPath<CameraRawGradingSettings, CameraRawGradeWheel>) -> some View {
         let wheel = raw.grading[keyPath: key]
         return VStack(spacing: 4) {
-            Text(title).font(.caption).help("Drag inside the wheel. Angle sets hue, distance sets saturation.")
+            Text(title).font(CompositorText.detail).help("Drag inside the wheel. Angle sets hue, distance sets saturation.")
             GradeWheel(hue: wheel.hue, saturation: wheel.saturation,
                        set: { hue, saturation in update { $0.grading[keyPath: key].hue = hue; $0.grading[keyPath: key].saturation = saturation } },
                        reset: { update { $0.grading[keyPath: key].hue = 0; $0.grading[keyPath: key].saturation = 0 } })
                 .frame(width: 86, height: 86)
             Text("\(Int(wheel.hue.rounded()))°  \(Int(wheel.saturation.rounded()))")
-                .font(.caption2.monospacedDigit())
+                .font(CompositorText.detail.monospacedDigit())
                 .help("Hue and saturation of this wheel.")
             // A slider asks for 120 on its own, which put three columns past the panel's edge.
             CameraRawSlider(value: wheel.luminance, range: -100...100, track: .plain, help: "Brightness added by this wheel.",

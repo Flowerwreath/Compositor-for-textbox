@@ -6,7 +6,7 @@ struct GradientControls: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Gradient").font(ToolHeaderStyle.titleFont)
-            ScrollView(.horizontal) {
+            ToolHeaderScroll {
                 HStack(spacing: 12) {
                     CompositorSegmentedPicker("Shape", selection: $session.gradientSettings.shape,
                                              options: GradientShape.allCases) {
@@ -20,7 +20,7 @@ struct GradientControls: View {
                     .labelsHidden().fixedSize()
                     Toggle("Reverse", isOn: $session.gradientSettings.reversed)
                     Text("Opacity").scrubbable(sensitivity: 0.01, value: $session.gradientSettings.opacity, range: 0.01...1)
-                    AppSlider(value: $session.gradientSettings.opacity, in: 0.01...1).frame(width: 100)
+                    AppSlider(value: $session.gradientSettings.opacity, in: 0.01...1).frame(width: ToolHeaderStyle.sliderWidth)
                     TextField("Opacity", value: Binding<Double>(get: { Double(session.gradientSettings.opacity * 100) },
                                                                 set: { session.gradientSettings.opacity = $0.isFinite ? CGFloat(min(100, max(1, $0)) / 100) : 1 }),
                               format: .number.precision(.fractionLength(0)))
@@ -31,7 +31,6 @@ struct GradientControls: View {
                     .unitSuffix("%")
                 }
             }
-            .scrollIndicators(.never)
             Spacer(minLength: 0)
             if session.isMaskSelected { Text("Mask").foregroundStyle(.secondary) }
             if session.gradientEdit != nil {

@@ -410,6 +410,8 @@ struct CompositorApp: App {
                         .configuredKeyboardShortcut("t").disabled(!session.canTransform && !session.canTransformSelection)
                     Button(session.selection == nil ? "Duplicate Layer" : "Layer via Copy") { session.layerViaCopy() }
                         .configuredKeyboardShortcut("j").disabled(!session.canCopyPixels && !(session.selection == nil && session.canEditLayers && session.activeLayer != nil))
+                    Button("Layer via Cut") { Task { await session.layerViaCut() } }
+                        .configuredKeyboardShortcut("j", modifiers: [.command, .shift]).disabled(!session.canLayerViaCut)
                     Divider()
                     Button(session.selectedClippingTitle) { session.toggleSelectedClipping() }
                     .configuredKeyboardShortcut("g", modifiers: [.command, .option])

@@ -34,8 +34,8 @@ struct TypeControls: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Type").font(ToolHeaderStyle.titleFont)
-            ScrollView(.horizontal) {
-                HStack(spacing: 10) {
+            ToolHeaderScroll {
+                HStack(spacing: ToolHeaderStyle.spacing) {
                     TypeFontPicker(fontName: Binding(get: {
                         guard let draft = session.textDraft else { return session.currentTextStyle.fontName }
                         let selection = draft.selection
@@ -147,7 +147,7 @@ struct TypeControls: View {
                         .help("Rotation, in degrees clockwise")
                         .accessibilityLabel("Angle")
                 }
-            }.scrollIndicators(.never)
+            }
             if session.textDraft != nil {
                 Button("Cancel") { session.cancelText() }
                 Button("Done") { _ = session.finishText() }

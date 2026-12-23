@@ -15,6 +15,7 @@ struct BlendModePicker: NSViewRepresentable {
                 button.lastItem?.representedObject = mode.rawValue
             }
         }
+        button.font = .systemFont(ofSize: 12) // `CompositorText.control`, for AppKit.
         button.menu?.delegate = context.coordinator
         button.target = context.coordinator
         button.action = #selector(Coordinator.choose(_:))

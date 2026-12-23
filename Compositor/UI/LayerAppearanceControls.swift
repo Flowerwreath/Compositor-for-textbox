@@ -12,11 +12,11 @@ struct LayerAppearanceControls: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack {
-                Text("Blend").font(.caption)
+                Text("Blend")
                 BlendModePicker(session: session)
             }.disabled(!session.canEditAppearance)
             HStack(spacing: 6) {
-                Text("Opacity").font(.caption)
+                Text("Opacity")
                     .scrubbable(sensitivity: 1,
                                 value: Binding<Double>(get: { (session.activeLayer?.opacity ?? 1) * 100 }, set: step),
                                 range: 0...100,
@@ -34,10 +34,10 @@ struct LayerAppearanceControls: View {
                         .arrowSteps(editing: focused, stepper: stepper,
                                     value: { ((session.activeLayer?.opacity ?? 1) * 100).rounded() },
                                     change: { step($0) })
-                    Text("%").font(.caption)
+                    Text("%")
                 }
             }
-        }.padding(12).disabled(!session.canEditOpacity)
+        }.font(CompositorText.control).padding(LayersPanel.inset).disabled(!session.canEditOpacity)
             .onAppear { sync() }
             .onChange(of: session.activeLayer?.opacity) { _, _ in if !focused { sync() } }
             .onChange(of: layerID) { _, _ in

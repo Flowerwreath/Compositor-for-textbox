@@ -111,6 +111,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Delete Layer / Delete Layers | 레이어 삭제 | PS |
 | Rename Layer | 레이어 이름 바꾸기 | PS |
 | Layer via Copy | 복사한 레이어 | PS |
+| Layer via Cut | 오린 레이어 | PS |
 | Folder / New Folder | 폴더 / 새 폴더 | 자체(사용자 결정, Photoshop은 "그룹") |
 | Group Layers / Ungroup Layers | 레이어 그룹화 / 레이어 그룹 해제 | PS |
 | Move Out of Folder | 폴더 밖으로 이동 | 자체 |
@@ -153,7 +154,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Contiguous | 인접 | PS |
 | Tolerance | 허용치 | PS |
 | Sample Size / Point Sample / 3 by 3 Average | 샘플 크기 / 포인트 샘플 / 3x3 평균 | PS |
-| New / Add / Subtract (선택 모드) | 새로 만들기 / 추가 / 빼기 | 도구 바의 좁은 분할 버튼이라 짧은 형태. Photoshop 툴팁의 긴 형태는 "새 선택 영역 / 선택 영역에 추가 / 선택 영역에서 빼기" |
+| New / Add / Subtract (선택 모드) | 새 영역 / 추가 / 빼기 | 도구 바의 좁은 분할 버튼이라 짧은 형태. 탭 막대의 New(놓으면 새 프로젝트)는 "새로 만들기". Photoshop 툴팁의 긴 형태는 "새 선택 영역 / 선택 영역에 추가 / 선택 영역에서 빼기" |
 
 ## 도구
 
@@ -163,6 +164,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Marquee / Rectangular / Elliptical Marquee | 선택 윤곽 / 사각형 선택 윤곽 / 원형 선택 윤곽 | PS |
 | Lasso / Polygonal Lasso / Freehand | 올가미 / 다각형 올가미 / 자유형 | PS |
 | Magic Wand | 자동 선택 | PS |
+| Auto Select (이동 도구) | 레이어 자동 선택 | Photoshop은 이것도 "자동 선택"이라 Magic Wand와 겹쳐서 구분 |
 | Object Selection | 개체 선택 | PS |
 | Magic (도구 묶음) | 매직 | 자체(사용자 결정). 도구 자체인 Magic Wand는 "자동 선택" |
 | Crop | 자르기 | PS |
@@ -170,6 +172,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Brush / Eraser | 브러시 / 지우개 | PS |
 | Spot Healing Brush | 스팟 복구 브러시 | PS |
 | Clone Stamp | 복제 도장 | PS |
+| Aligned (복제 도장) | 소스 정렬 | 이동 도구의 Align(정렬)과 겹치지 않게 구분 |
 | Blur / Smudge / Liquify | 흐림 효과 / 손가락 / 픽셀 유동화 | PS |
 | Smear (도구 묶음) | 문지르기 | 자체(사용자 결정) |
 | Gradient | 그레이디언트 | PS |

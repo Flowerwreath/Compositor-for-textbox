@@ -6,7 +6,7 @@ struct LassoControls: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(session.tool == .marquee ? "Marquee" : session.tool == .wand ? "Magic" : "Lasso").font(ToolHeaderStyle.titleFont)
-            ScrollView(.horizontal) {
+            ToolHeaderScroll {
                 HStack(spacing: 12) {
                     if session.tool == .marquee {
                         CompositorSegmentedPicker("Shape", selection: Binding(get: { session.marqueeKind }, set: { kind in
@@ -56,12 +56,8 @@ struct LassoControls: View {
                     modifyControls
                 }
             }
-            .scrollIndicators(.never)
             Spacer(minLength: 0)
-            if let selection = session.selection {
-                if selection.isEmpty { Text("Empty selection").foregroundStyle(.secondary) }
-                Button("Deselect") { session.deselect() }.disabled(!session.canEditSelection)
-            }
+            SelectionActions(session: session)
         }
         .padding(.horizontal, 18).toolHeaderBar().releasesFocusOnCommit(session)
         .disabled(session.showsBusy || !session.hasDocument)
@@ -85,11 +81,8 @@ struct LassoControls: View {
             }
             .labelsHidden().fixedSize()
             .help("Match the clicked pixel, or the average of the pixels around it")
-            CompositorSegmentedPicker("Sample", selection: $session.wandSettings.sampleAllLayers,
-                                     options: [false, true]) {
-                $0 ? Text("All Layers") : Text("This Layer")
-            }.fixedSize()
-            .help("Read colors from the active layer only, or from every visible layer as shown")
+            Toggle("All Layers", isOn: $session.wandSettings.sampleAllLayers)
+                .help("Read colors from the active layer only, or from every visible layer as shown")
             Toggle("Contiguous", isOn: $session.wandSettings.contiguous)
                 .help("Select only similar pixels connected to the one you click; off selects them everywhere")
         }
@@ -97,11 +90,8 @@ struct LassoControls: View {
 
     private var objectSelectionControls: some View {
         HStack(spacing: 12) {
-            CompositorSegmentedPicker("Sample", selection: $session.objectSelectionSettings.sampleAllLayers,
-                                     options: [false, true]) {
-                $0 ? Text("All Layers") : Text("This Layer")
-            }.fixedSize()
-            .help("Analyze the active layer only, or every visible layer as shown")
+            Toggle("All Layers", isOn: $session.objectSelectionSettings.sampleAllLayers)
+                .help("Analyze the active layer only, or every visible layer as shown")
             HStack(spacing: 6) {
                 Text("Edge").scrubbable(sensitivity: 1, value: $session.objectSelectionSettings.edgeOffset, range: -10...10)
                 TextField("Edge", value: Binding(get: { session.objectSelectionSettings.edgeOffset },

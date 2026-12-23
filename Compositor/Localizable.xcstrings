@@ -25,6 +25,7 @@
       }
     },
     " · %lld DPI: %lld × %lld pixels" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -49,9 +50,6 @@
           }
         }
       }
-    },
-    "·" : {
-      "shouldTranslate" : false
     },
     "“%@” already exists. Replace it?" : {
       "localizations" : {
@@ -323,6 +321,7 @@
       }
     },
     "%@ the selection by this many pixels" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -330,8 +329,7 @@
             "value" : "선택 영역을 이 픽셀 수만큼 %@합니다"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "%@ uncompressed RGBA canvas" : {
       "localizations" : {
@@ -534,8 +532,28 @@
         }
       }
     },
+    "72 DPI (screen)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "72 DPI(화면)"
+          }
+        }
+      }
+    },
     "100%" : {
       "shouldTranslate" : false
+    },
+    "300 DPI (print)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "300 DPI(인쇄)"
+          }
+        }
+      }
     },
     "A center stroke became an outside stroke half as wide." : {
       "localizations" : {
@@ -1040,7 +1058,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정렬"
+            "value" : "소스 정렬"
           }
         }
       }
@@ -1371,7 +1389,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자동 선택"
+            "value" : "레이어 자동 선택"
           }
         }
       }
@@ -1537,6 +1555,7 @@
       }
     },
     "Black canvas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -1949,6 +1968,7 @@
       }
     },
     "Cancel %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -1956,8 +1976,7 @@
             "value" : "%@ 취소"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Cancel current canvas operation" : {
       "extractionState" : "manual",
@@ -2224,6 +2243,7 @@
       }
     },
     "Choose a JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) file." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2231,8 +2251,7 @@
             "value" : "JPEG, PNG, HEIC, HEIF, TIFF, WebP 또는 Photoshop(PSD) 파일을 선택하십시오."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Choose a JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) file." : {
       "extractionState" : "stale",
@@ -2506,6 +2525,7 @@
       }
     },
     "Click a shortcut, then press its new key combination. Changes apply when you save." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2513,8 +2533,7 @@
             "value" : "단축키를 클릭한 다음 새 키 조합을 누르십시오. 변경 사항은 저장할 때 적용됩니다."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Click an object to select its outline · Tab for Wand · Shift add · Option subtract · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect" : {
       "localizations" : {
@@ -3428,6 +3447,7 @@
       }
     },
     "Contract" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -3435,8 +3455,7 @@
             "value" : "축소"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Contract Selection" : {
       "localizations" : {
@@ -3620,6 +3639,16 @@
         }
       }
     },
+    "Copy the selected pixels to a new layer" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 픽셀을 새 레이어로 복사합니다"
+          }
+        }
+      }
+    },
     "Couldn't add Compositor to ChatGPT's settings." : {
       "localizations" : {
         "ko" : {
@@ -3788,6 +3817,7 @@
       }
     },
     "Create a canvas or import an image." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -3795,8 +3825,7 @@
             "value" : "캔버스를 만들거나 이미지를 가져오십시오."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Create canvas" : {
       "localizations" : {
@@ -3995,6 +4024,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "잘라내기"
+          }
+        }
+      }
+    },
+    "Cut the selected pixels out of their layer, onto a new one" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 픽셀을 원래 레이어에서 오려 새 레이어로 만듭니다"
           }
         }
       }
@@ -4203,6 +4242,7 @@
       }
     },
     "Default colors" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -4210,10 +4250,10 @@
             "value" : "기본 색상"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Default colors (D)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -4221,8 +4261,7 @@
             "value" : "기본 색상(D)"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Defringe" : {
       "localizations" : {
@@ -4913,6 +4952,7 @@
       }
     },
     "Drag or scroll to move around; double-click switches between Fit and 100%" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -4920,8 +4960,7 @@
             "value" : "드래그하거나 스크롤하여 둘러보십시오. 두 번 클릭하면 맞춤과 100%가 전환됩니다"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Drag over anything the fill should avoid copying." : {
       "localizations" : {
@@ -5594,6 +5633,7 @@
       }
     },
     "Expand" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -5601,8 +5641,7 @@
             "value" : "확장"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Expand or collapse folder" : {
       "localizations" : {
@@ -5717,6 +5756,7 @@
       }
     },
     "Export JPEG…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -5724,8 +5764,7 @@
             "value" : "JPEG로 내보내기…"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Export Layer as PNG" : {
       "localizations" : {
@@ -5860,6 +5899,7 @@
       }
     },
     "Fade the edge of the selection by this many pixels" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -5867,8 +5907,7 @@
             "value" : "선택 영역의 가장자리를 이 픽셀 수만큼 흐리게 합니다"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Faux bold or faux italic was omitted." : {
       "localizations" : {
@@ -6235,6 +6274,7 @@
       }
     },
     "Flip H" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -6242,8 +6282,7 @@
             "value" : "가로로 뒤집기"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Flip Horizontal" : {
       "localizations" : {
@@ -6276,6 +6315,7 @@
       }
     },
     "Flip V" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -6283,8 +6323,7 @@
             "value" : "세로로 뒤집기"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Flip Vertical" : {
       "localizations" : {
@@ -6760,6 +6799,7 @@
       }
     },
     "Green" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -6767,8 +6807,7 @@
             "value" : "녹색"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Green Amount" : {
       "localizations" : {
@@ -7974,6 +8013,7 @@
       }
     },
     "Import an image or add a blank layer." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -7981,8 +8021,7 @@
             "value" : "이미지를 가져오거나 빈 레이어를 추가하십시오."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Import couldn’t finish" : {
       "localizations" : {
@@ -7995,6 +8034,7 @@
       }
     },
     "Import image" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8002,10 +8042,10 @@
             "value" : "이미지 가져오기"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Import Image" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8013,10 +8053,10 @@
             "value" : "이미지 가져오기"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Import Images" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8024,10 +8064,10 @@
             "value" : "이미지 가져오기"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Import Images…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8035,8 +8075,7 @@
             "value" : "이미지 가져오기…"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Import Photoshop File" : {
       "localizations" : {
@@ -8503,6 +8542,7 @@
       }
     },
     "Keyboard Shortcuts" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8510,10 +8550,10 @@
             "value" : "키보드 단축키"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Keyboard Shortcuts…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -8521,8 +8561,7 @@
             "value" : "키보드 단축키…"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Lasso" : {
       "localizations" : {
@@ -8672,6 +8711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사한 레이어"
+          }
+        }
+      }
+    },
+    "Layer via Cut" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오린 레이어"
           }
         }
       }
@@ -9890,6 +9939,16 @@
         }
       }
     },
+    "More sizes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 크기"
+          }
+        }
+      }
+    },
     "Motion Blur" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10245,11 +10304,12 @@
       }
     },
     "New" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새로 만들기"
+            "value" : "새 영역"
           }
         }
       }
@@ -10422,6 +10482,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새 안내선"
+          }
+        }
+      }
+    },
+    "New project (drop)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 만들기"
           }
         }
       }
@@ -10815,6 +10892,7 @@
       }
     },
     "Only 8-bit RGB Photoshop files can be imported." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -10822,8 +10900,7 @@
             "value" : "8비트 RGB Photoshop 파일만 가져올 수 있습니다."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Only print dimensions and resolution change. Pixels stay unchanged." : {
       "localizations" : {
@@ -11195,6 +11272,7 @@
       }
     },
     "Other formats: PDF" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -11202,10 +11280,10 @@
             "value" : "기타 형식: PDF"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Other formats: PDF, and EXR to keep light brighter than white" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -11213,8 +11291,7 @@
             "value" : "기타 형식: PDF, 그리고 흰색보다 밝은 빛을 유지하는 EXR"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Other formats: WebP for the web, TIFF, PDF and GIF, Channel Pack for game textures, and PSD to keep the layers for Photoshop" : {
       "localizations" : {
@@ -12232,6 +12309,16 @@
         }
       }
     },
+    "Recent projects" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 프로젝트"
+          }
+        }
+      }
+    },
     "Rectangle" : {
       "localizations" : {
         "ko" : {
@@ -12264,6 +12351,7 @@
       }
     },
     "Red" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -12271,8 +12359,7 @@
             "value" : "빨강"
           }
         }
-      },
-      "extractionState" : "manual"
+      }
     },
     "Red Primary" : {
       "localizations" : {
@@ -12730,6 +12817,7 @@
       }
     },
     "Resolution: 72 for screens, 300 for print. Click to switch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -13972,6 +14060,16 @@
         }
       }
     },
+    "Show more options" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옵션 더 보기"
+          }
+        }
+      }
+    },
     "Show only some kinds of layer" : {
       "localizations" : {
         "ko" : {
@@ -14009,6 +14107,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이미지 다시 보기(또는 마스크 축소판을 Option-클릭)"
+          }
+        }
+      }
+    },
+    "Show the previous options" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 옵션 보기"
           }
         }
       }
@@ -14319,6 +14427,7 @@
       }
     },
     "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, HEIF, TIFF, WebP, or Photoshop (PSD) files from Finder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -14326,8 +14435,7 @@
             "value" : "놓은 항목 중 일부를 읽을 수 없습니다. Finder에서 JPEG, PNG, HEIC, HEIF, TIFF, WebP 또는 Photoshop(PSD) 파일을 드래그하십시오."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Some dropped items couldn’t be read. Drag JPEG, PNG, HEIC, TIFF, or Photoshop (PSD) files from Finder." : {
       "extractionState" : "stale",
@@ -14516,7 +14624,18 @@
         }
       }
     },
+    "Start see-through, or with a white or black Background layer" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투명하게 시작하거나 흰색 또는 검정 배경 레이어로 시작합니다"
+          }
+        }
+      }
+    },
     "Start see-through, or with a white or black Background layer. Click to switch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -14921,6 +15040,7 @@
       }
     },
     "Text fields keep standard macOS editing keys. Dialogs share the Apply/Cancel assignments above. Numeric fields use Up/Down, with Shift for larger steps. Standard macOS commands include ⌘Q to quit and ⌃⌘F for full screen. The shortcut editor itself always uses Return to save and Esc to cancel when not recording." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -14928,8 +15048,7 @@
             "value" : "텍스트 필드는 macOS 기본 편집 키를 그대로 사용합니다. 대화상자는 위의 적용/취소 지정을 함께 사용합니다. 숫자 필드는 위/아래 화살표를 사용하며 Shift를 누르면 더 크게 바뀝니다. macOS 기본 명령으로 종료는 ⌘Q, 전체 화면은 ⌃⌘F입니다. 단축키 편집기는 새 단축키를 입력받는 중이 아닐 때 항상 Return으로 저장하고 Esc로 취소합니다."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Text orientation: Horizontal" : {
       "localizations" : {
@@ -15434,6 +15553,7 @@
       }
     },
     "This project uses format version %lld. This app supports versions %lld–%lld." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15447,8 +15567,7 @@
             "value" : "이 프로젝트는 형식 버전 %1$lld을(를) 사용합니다. 이 앱은 %2$lld–%3$lld 버전을 지원합니다."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "This project uses format version %lld. This app supports versions 1–%lld and 27." : {
       "localizations" : {
@@ -15796,6 +15915,7 @@
       }
     },
     "Transparent canvas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -15971,6 +16091,7 @@
       }
     },
     "Units: pixels, inches, centimeters or millimeters. Click to switch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -16536,6 +16657,7 @@
       }
     },
     "White canvas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {

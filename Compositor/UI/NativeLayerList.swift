@@ -1350,7 +1350,7 @@ private final class LayerCell: NSTableCellView, NSTextFieldDelegate {
         nameLabel.maximumNumberOfLines = 1
         nameLabel.font = .systemFont(ofSize: 13)
         nameLabel.wantsLayer = true
-        dimensions.font = .systemFont(ofSize: 10)
+        dimensions.font = .systemFont(ofSize: 11)
         dimensions.textColor = .secondaryLabelColor
         for view in [eye, disclosure, thumbnail, linkButton, maskThumbnail, disabledMaskMark, depthTag, nameLabel, dimensions] {
             view.translatesAutoresizingMaskIntoConstraints = false

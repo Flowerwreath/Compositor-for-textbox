@@ -1936,7 +1936,8 @@ final class CanvasView: NSView {
         if picks, autoSelect, let underPointer { return (underPointer, true) }
         return active.map { ($0.id, false) }
     }
-    /// Target the text under the pointer, independently of the current selection; brushes keep their right-drag.
+    /// With something selected, what can be done with it, as Photoshop's selection tools offer; then flips for the text
+    /// under the pointer, whichever layer is active. Brushes keep their right-drag.
     override func menu(for event: NSEvent) -> NSMenu? {
         // Mirror the menu bar's Flip commands, which require editable layers.
         guard session.canEditLayers, session.textDraft == nil, !session.tool.isBrushTool,
@@ -1946,10 +1947,26 @@ final class CanvasView: NSView {
         let point = convert(event.locationInWindow, from: nil)
         let pixel = session.viewport.documentPoint(from: point, documentSize: document.size)
         let visible = document.effectiveVisibleIDs
-        guard let layer = document.layers.reversed().first(where: {
+        let layer = document.layers.reversed().first {
             visible.contains($0.id) && $0.liveText != nil && $0.transform.contains(pixel)
-        }) else { return super.menu(for: event) }
+        }
         let menu = NSMenu()
+        // Items are greyed here, as they're made: AppKit would enable every one the canvas can run.
+        menu.autoenablesItems = false
+        if session.selection != nil, session.lassoDraft == nil {
+            for group in SelectionCommand.menuGroups {
+                if !menu.items.isEmpty { menu.addItem(.separator()) }
+                for command in group {
+                    let item = NSMenuItem(title: String(localized: command.title), action: #selector(runSelectionCommandFromMenu(_:)), keyEquivalent: "")
+                    item.target = self
+                    item.representedObject = command
+                    item.isEnabled = command.isAvailable(in: session)
+                    menu.addItem(item)
+                }
+            }
+        }
+        guard let layer else { return menu.items.isEmpty ? super.menu(for: event) : menu }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
         for (title, horizontal) in [(String(localized: "Flip Horizontal"), true), (String(localized: "Flip Vertical"), false)] {
             let item = NSMenuItem(title: title, action: #selector(flipTextLayerFromMenu(_:)), keyEquivalent: "")
             item.target = self
@@ -1958,6 +1975,9 @@ final class CanvasView: NSView {
             menu.addItem(item)
         }
         return menu
+    }
+    @objc private func runSelectionCommandFromMenu(_ sender: NSMenuItem) {
+        (sender.representedObject as? SelectionCommand)?.run(in: session)
     }
     @objc private func flipTextLayerFromMenu(_ sender: NSMenuItem) {
         guard session.textDraft == nil, let id = sender.representedObject as? UUID,

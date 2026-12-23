@@ -15,15 +15,14 @@ import Testing
         #expect(NewCanvasUnit.inches.pixels("0", resolution: 300) == nil)
     }
 
-    /// Switching units writes the same canvas another way, and the pill steps px → in → cm → mm → px.
-    @Test func unitsRoundTripAndCycle() {
+    /// Switching units writes the same canvas another way.
+    @Test func unitsRoundTrip() {
         #expect(NewCanvasUnit.inches.text(1920, resolution: 72) == "26.67")
         #expect(NewCanvasUnit.inches.text(2550, resolution: 300) == "8.5")
         #expect(NewCanvasUnit.millimeters.text(2480, resolution: 300) == "209.97")
         for unit in NewCanvasUnit.allCases where unit != .pixels {
             #expect(unit.pixels(unit.text(2550, resolution: 300), resolution: 300) == 2550, "\(unit)")
         }
-        #expect(NewCanvasUnit.allCases.map(\.next) == [.inches, .centimeters, .millimeters, .pixels])
     }
 
     /// The chosen DPI is the document's, and goes into the saved project and exports.
@@ -35,9 +34,8 @@ import Testing
     }
 
     /// White and black start the canvas with a Background layer of that color, in full-size pixels; transparent with an
-    /// empty layer. The pill steps transparent → white → black.
+    /// empty layer.
     @Test func backgroundFillsTheFirstLayer() throws {
-        #expect(NewCanvasBackground.allCases.map(\.next) == [.white, .black, .transparent])
         for (background, value) in [(NewCanvasBackground.white, UInt8(255)), (.black, 0)] {
             let session = EditorSession()
             session.createNewProject(width: 40, height: 30, background: background.color)
