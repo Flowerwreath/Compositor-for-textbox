@@ -1036,27 +1036,44 @@ struct TypeToolTests {
         session.textDraft?.style = try verticalStyle()
         #expect(session.finishText())
         let snapshot = try #require(session.projectSnapshot())
-        #expect(snapshot.manifest.version == 14)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Vertical-\(UUID()).comp")
         defer { try? FileManager.default.removeItem(at: url) }
         try await ProjectStore.shared.save(snapshot, to: url)
+        // Saved under this fork's own version, which upstream builds refuse, and past every version upstream checks.
+        let saved = try await ProjectStore.shared.load(from: url)
+        #expect(saved.manifest.version == ProjectManifest.verticalText)
+        #expect(ProjectManifest.verticalText > ProjectManifest.current)
         let reopened = makeSession()
-        reopened.installProject(try await ProjectStore.shared.load(from: url), from: url)
+        reopened.installProject(saved, from: url)
         let style = try #require(reopened.activeLayer?.liveText?.style)
         let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(style)) as? [String: Any])
         #expect(json["orientation"] as? String == "Vertical")
-        // This fork saved orientation as version 12 before upstream's 16-bit layers took that number.
+        // This fork saved orientation as version 12, then 14, before upstream took those numbers.
         var legacy = snapshot.manifest
-        legacy.version = 12
-        try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
-        let earlier = try await ProjectStore.shared.load(from: url)
-        #expect(earlier.manifest.layers.first { $0.text != nil }?.text?.orientation == .vertical)
+        for version in [12, 14] {
+            legacy.version = version
+            try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
+            let earlier = try await ProjectStore.shared.load(from: url)
+            #expect(earlier.manifest.layers.first { $0.text != nil }?.text?.orientation == .vertical, "version \(version)")
+        }
         legacy.version = 11
         try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
         do {
             _ = try await ProjectStore.shared.load(from: url)
             Issue.record("Version 11 with orientation should be rejected")
         } catch ProjectError.invalid {}
+    }
+
+    /// Without vertical text a project keeps upstream's version, so it opens in upstream builds too.
+    @Test func horizontalTextKeepsUpstreamsVersion() async throws {
+        let session = makeSession()
+        session.beginText(at: .zero)
+        session.textDraft?.style.content = "abc"
+        #expect(session.finishText())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Horizontal-\(UUID()).comp")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await ProjectStore.shared.save(try #require(session.projectSnapshot()), to: url)
+        #expect(try await ProjectStore.shared.load(from: url).manifest.version == ProjectManifest.current)
     }
 
     @Test func verticalCJKStaysUprightAndLatinRotates() throws {

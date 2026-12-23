@@ -133,6 +133,8 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Color Overlay | 색상 오버레이 | PS |
 | Floating Selection | 떠 있는 선택 영역 | 자체 |
 | Canvas Extension (레이어 이름) | 캔버스 확장 | 자체 |
+| Align / Distribute | 정렬 / 분배 | PS |
+| Left Edges / Horizontal Centers / Horizontal Spacing | 왼쪽 가장자리 / 수평 중앙 / 수평 간격 | PS |
 | Text (레이어·기본 내용) | 텍스트 | PS |
 
 ## 선택
@@ -184,6 +186,9 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Default colors / Swap colors | 기본 색상 / 색상 전환 | PS |
 | Color Picker | 색상 피커 | PS |
 | Targeted Adjustment | 대상 조정 | CR |
+| Airbrush / Pen / Pencil | 에어브러시 / 펜 / 연필 | PS |
+| Warp / Perspective Crop | 뒤틀기 / 원근 자르기 | PS |
+| Cap / Solid / Dashed / Dotted | 단면 / 실선 / 파선 / 점선 | 자체. 격자의 Dashed Lines는 "점선" |
 
 ## 문자
 
@@ -236,6 +241,11 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Auto / Contrast / Color | 자동 / 대비 / 색상 | PS |
 | Sample (black, gray, white point) | 샘플 (검정, 회색, 흰색 점) | PS |
 | Radius / Amount / Distance / Angle | 반경 / 양 / 거리 / 각도 | PS |
+| Sharpen (필터) / Reduce Noise / Pixelate | 선명 효과 / 노이즈 감소 / 픽셀화 | PS |
+| Progressive Blur / RGB Split / Retro Print | 점진적 흐림 효과 / RGB 분리 / 레트로 인쇄 | 자체 |
+| Lens Effects / Volumetric Light / Rim Light | 렌즈 효과 / 볼류메트릭 라이트 / 림 라이트 | 자체 |
+| Haze / Shafts / Choke / Fringe | 헤이즈 / 빛 갈라짐 / 경계 감소 / 프린지 | 자체(Choke는 PS) |
+| Light N (림 라이트의 광원) | 조명 N | 자체. Camera Raw의 Light(라이트)와 구분 |
 | Halftone Dots / Lines / Diamonds | 하프톤 점 / 선 / 다이아몬드 | 자체 |
 | Floyd–Steinberg, Atkinson | 그대로 둠(사람 이름) | |
 
@@ -308,6 +318,9 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Show Transform Controls | 변형 컨트롤 표시 | PS |
 | Navigator | 내비게이터 | PS |
 | Light Gray / Light Blue / Light Red / Green (격자 색) | 밝은 회색 / 밝은 파랑 / 밝은 빨강 / 녹색 | PS |
+| Appearance: Auto / Dark / Light | 화면 모드: 자동 / 다크 / 라이트 | mac |
+| Proof Colors / Gamut Warning | 색상 교정 / 색상 영역 경고 | PS |
+| Extras | 표시자 | PS |
 | Lines / Dashed Lines / Dots (격자 스타일) | 선 / 점선 / 점 | PS |
 | Subdivisions / Gridline every | 세분 / 격자선 간격 | PS |
 | Free / Original (자르기 비율) | 자유 / 원본 | 자체 |

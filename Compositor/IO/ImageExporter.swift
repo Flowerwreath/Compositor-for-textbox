@@ -1,12 +1,14 @@
+import Accelerate
 import Foundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 
 nonisolated enum ExportError: LocalizedError {
-    case tooLarge, render, encode
+    case tooLarge, render, encode, webPTooLarge
     var errorDescription: String? {
         switch self {
+        case .webPTooLarge: String(localized: "WebP images can be up to 16,383 pixels on a side. Export a smaller size.")
         case .tooLarge: String(localized: "Image export supports canvases up to \(DocumentLimits.maxSurfaceMegapixels) megapixels and \(DocumentLimits.maxSide.formatted()) pixels per side.")
         case .render: String(localized: "The canvas could not be rendered. Try a smaller canvas.")
         case .encode: String(localized: "The image could not be encoded.")
@@ -68,6 +70,7 @@ actor ImageExporter {
             }
             live.sixteenBit = sixteenBit
             live.hdr = hdr
+            live.adjustmentDocument = CGSize(width: width, height: height)
             live.adjustment = { records[$0]?.adjustment }
             live.adjustmentOpacity = { records[$0]?.effectiveOpacity(in: records) ?? 1 }
             live.adjustmentClip = { id, ctx in
@@ -116,6 +119,77 @@ actor ImageExporter {
         try pngData(render(snapshot))
     }
 
+    func automationPreview(_ snapshot: ProjectSnapshot) throws -> Data {
+        let image = try render(snapshot).image
+        let scale = min(1, 960 / CGFloat(max(image.width, image.height)))
+        let width = max(1, Int(CGFloat(image.width) * scale))
+        let height = max(1, Int(CGFloat(image.height) * scale))
+        let context = try BrushRaster.context(width: width, height: height, mask: false)
+        BrushRaster.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height), mask: false, context: context)
+        guard let preview = context.makeImage() else { throw ExportError.render }
+        return try encode(preview, type: .png)
+    }
+
+    /// The document as a layered Photoshop file (see `PSDWriter`), and its flattened picture for the preview. 16 bits a
+    /// channel when a layer is.
+    func psdData(_ snapshot: ProjectSnapshot) throws -> (data: Data, preview: CGImage) {
+        let sixteenBit = snapshot.images.values.contains { $0.deep != nil }
+        let composite = try render(snapshot, sixteenBit: sixteenBit)
+        // The preview first, while the file isn't there yet: making it takes a few copies of the picture for a moment.
+        let preview = sixteenBit ? try DeepLayer.dithered(composite.image) : composite.image
+        let data = try PSDWriter.write(snapshot, composite: composite.image, sixteenBit: sixteenBit)
+        return (data, preview)
+    }
+
+    /// Export Layers as PNGs: the layer `id` on its own, as it looks in the document, trimmed to its pixels. Nil when it
+    /// has none, as an adjustment layer or an empty one.
+    func layerPNGData(_ snapshot: ProjectSnapshot, layer id: UUID) throws -> Data? {
+        let raster = try render(Self.isolating(id, in: snapshot))
+        guard let trimmed = ImageTrim.trimImage(raster.image, options: TrimOptions()) else { return nil }
+        return try pngData(ExportRaster(image: trimmed, resolution: raster.resolution))
+    }
+
+    /// `snapshot` with only the layer `id` showing: it, shown even if it's hidden; what's inside it, if it's a folder, and
+    /// the layers clipped to it, each as shown or hidden as it is; and the folders it's in, so their opacity and masks
+    /// still apply. Everything else is hidden.
+    static func isolating(_ id: UUID, in snapshot: ProjectSnapshot) -> ProjectSnapshot {
+        var manifest = snapshot.manifest
+        let parents = Dictionary(uniqueKeysWithValues: manifest.layers.map { ($0.id, $0.parentID) })
+        var folders: Set<UUID> = []
+        var parent = parents[id] ?? nil
+        while let folder = parent, folders.insert(folder).inserted { parent = parents[folder] ?? nil }
+        func isInside(_ layer: UUID) -> Bool {
+            var seen: Set<UUID> = []
+            var parent = parents[layer] ?? nil
+            while let folder = parent, seen.insert(folder).inserted {
+                if folder == id { return true }
+                parent = parents[folder] ?? nil
+            }
+            return false
+        }
+        let kept = Set(manifest.layers.map(\.id).filter { $0 == id || isInside($0) })
+        for index in manifest.layers.indices {
+            let layer = manifest.layers[index]
+            if layer.id == id || folders.contains(layer.id) { manifest.layers[index].isVisible = true }
+            else if !kept.contains(layer.id) && !(layer.maskSourceID.map(kept.contains) ?? false) {
+                manifest.layers[index].isVisible = false
+            }
+        }
+        return ProjectSnapshot(manifest: manifest, images: snapshot.images, masks: snapshot.masks, animations: snapshot.animations)
+    }
+
+    /// The flattened canvas as a TIFF, compressed losslessly: transparency kept in RGB, or with `cmyk`, in that profile's
+    /// inks over `matte`, the profile embedded, as print shops take it.
+    func tiffData(_ raster: ExportRaster, cmyk: CMYKProfile? = nil, matte: CGColor = CGColor(gray: 1, alpha: 1)) throws -> (data: Data, preview: CGImage) {
+        try Task.checkCancellation()
+        let image = try cmyk.map { try CMYK.convert(raster.image, to: $0, over: matte) } ?? raster.image
+        let data = try encode(image, type: .tiff, properties: [
+            kCGImagePropertyDPIWidth: raster.resolution, kCGImagePropertyDPIHeight: raster.resolution,
+            kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFCompression: 5], // LZW
+        ] as CFDictionary)
+        return (data, image)
+    }
+
     /// An HDR flattening (`render(_:sixteenBit:hdr:)`) as OpenEXR, highlights kept.
     func exrData(_ raster: ExportRaster) throws -> Data {
         try encode(raster.image, type: .openEXR, properties: [
@@ -162,7 +236,8 @@ actor ImageExporter {
         return data as Data
     }
 
-    func jpeg(_ raster: ExportRaster, options: JPEGOptions) throws -> JPEGResult {
+    /// `cmyk`: in that profile's inks, for print, the profile embedded.
+    func jpeg(_ raster: ExportRaster, options: JPEGOptions, cmyk: CMYKProfile? = nil) throws -> JPEGResult {
         try Task.checkCancellation()
         return try autoreleasepool {
             let image = raster.image
@@ -170,12 +245,13 @@ actor ImageExporter {
                 bitsPerComponent: 8, bytesPerRow: image.width * 4,
                 space: CGColorSpace(name: CGColorSpace.sRGB)!,
                 bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw ExportError.render }
-            context.setFillColor(CGColor(colorSpace: context.colorSpace!,
-                components: [options.red, options.green, options.blue, 1])!)
+            let matte = CGColor(colorSpace: context.colorSpace!, components: [options.red, options.green, options.blue, 1])!
+            context.setFillColor(matte)
             let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
             context.fill(bounds)
             context.draw(image, in: bounds)
-            guard let flattened = context.makeImage() else { throw ExportError.render }
+            guard var flattened = context.makeImage() else { throw ExportError.render }
+            if let cmyk { flattened = try CMYK.convert(flattened, to: cmyk, over: matte) }
             try Task.checkCancellation()
             let data = try encode(flattened, type: .jpeg,
                 properties: [kCGImageDestinationLossyCompressionQuality: min(1, max(0, options.quality)),
@@ -192,6 +268,46 @@ actor ImageExporter {
                   ] as CFDictionary) else { throw ExportError.encode }
             return JPEGResult(data: data, preview: preview)
         }
+    }
+
+    /// As WebP (libwebp's encoder), transparency kept: lossy at `quality` below 1, lossless at 1. WebP holds no
+    /// resolution, so none is written. The preview is the file read back, so the dialog shows its artifacts.
+    func webp(_ raster: ExportRaster, quality: Double) throws -> (data: Data, preview: CGImage) {
+        try Task.checkCancellation()
+        let image = raster.image, width = image.width, height = image.height
+        guard width <= Int(WEBP_MAX_DIMENSION), height <= Int(WEBP_MAX_DIMENSION) else { throw ExportError.webPTooLarge }
+        let data: Data = try autoreleasepool {
+            let rowBytes = width * 4
+            var pixels = [UInt8](repeating: 0, count: rowBytes * height)
+            try pixels.withUnsafeMutableBytes { bytes in
+                guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                              bytesPerRow: rowBytes, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw ExportError.render }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+                // WebP takes straight color, Core Graphics draws premultiplied.
+                var buffer = vImage_Buffer(data: bytes.baseAddress, height: vImagePixelCount(height),
+                                           width: vImagePixelCount(width), rowBytes: rowBytes)
+                guard vImageUnpremultiplyData_RGBA8888(&buffer, &buffer, vImage_Flags(kvImageNoFlags)) == kvImageNoError else {
+                    throw ExportError.render
+                }
+            }
+            try Task.checkCancellation()
+            var output: UnsafeMutablePointer<UInt8>?
+            let size = pixels.withUnsafeBufferPointer { pixels in
+                quality >= 1
+                    ? WebPEncodeLosslessRGBA(pixels.baseAddress, Int32(width), Int32(height), Int32(rowBytes), &output)
+                    : WebPEncodeRGBA(pixels.baseAddress, Int32(width), Int32(height), Int32(rowBytes),
+                                     Float(min(1, max(0, quality)) * 100), &output)
+            }
+            defer { WebPFree(output) }
+            guard size > 0, let output else { throw ExportError.encode }
+            return Data(bytes: output, count: size)
+        }
+        try Task.checkCancellation()
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let preview = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+        else { throw ExportError.encode }
+        return (data, preview)
     }
 
     /// The picture over a solid color, as a page with that background shows it.
@@ -220,7 +336,8 @@ actor ImageExporter {
     }
 
     /// `background` fills the page under the picture; nil leaves it clear, as a viewer then shows its own paper.
-    func pdfData(_ raster: ExportRaster, background: CGColor? = nil) throws -> Data {
+    /// `cmyk`: the picture in that profile's inks, over `background` (or white paper), for print.
+    func pdfData(_ raster: ExportRaster, background: CGColor? = nil, cmyk: CMYKProfile? = nil) throws -> Data {
         let pointsPerPixel = 72 / (raster.resolution > 0 ? raster.resolution : 72)
         var page = CGRect(x: 0, y: 0, width: CGFloat(raster.image.width) * pointsPerPixel,
                           height: CGFloat(raster.image.height) * pointsPerPixel)
@@ -232,7 +349,11 @@ actor ImageExporter {
             context.setFillColor(background)
             context.fill(page)
         }
-        context.draw(raster.image, in: page)
+        if let cmyk {
+            context.draw(try CMYK.convert(raster.image, to: cmyk, over: background ?? CGColor(gray: 1, alpha: 1)), in: page)
+        } else {
+            context.draw(raster.image, in: page)
+        }
         context.endPDFPage()
         context.closePDF()
         return data as Data

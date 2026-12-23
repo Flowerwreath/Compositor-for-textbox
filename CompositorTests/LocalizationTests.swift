@@ -51,7 +51,7 @@ struct LocalizationTests {
         // Names that read the same in Korean (marked do-not-translate in the catalog).
         let sameInKorean: Set<String> = ["RGB", "HSL", "ASCII", "Floyd–Steinberg", "Bayer 2 × 2", "Bayer 4 × 4", "Bayer 8 × 8"]
         let keys = ManualKeys.displayNames + ManualKeys.cameraRawMixerNames + ManualKeys.cropRatioChoices
-            + ManualKeys.canvasPresetWords
+            + ManualKeys.canvasPresetWords + ManualKeys.editorMenus
         let missing = Array(Set(keys.filter {
             $0.contains(where: \.isLetter) && !sameInKorean.contains($0) && L10n.text($0, bundle: korean) == $0
         })).sorted()
@@ -61,7 +61,7 @@ struct LocalizationTests {
     /// Dialog color swatches name their picker window and their accessibility label.
     @Test func dialogSwatchTitlesHaveKorean() throws {
         let korean = try #require(L10n.koreanBundle)
-        let missing = ["Grid Color", "Extension Color", "JPEG Background"].filter { L10n.text($0, bundle: korean) == $0 }
+        let missing = ["Grid Color", "Extension Color", "Export Background"].filter { L10n.text($0, bundle: korean) == $0 }
         #expect(missing.isEmpty, "\(missing)")
     }
 }
