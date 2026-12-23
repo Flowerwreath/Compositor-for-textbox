@@ -21,7 +21,9 @@ struct CameraRawControls: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, 20)
             }
+            .padding(.trailing, -20)
             .frame(maxHeight: .infinity)
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -36,7 +38,7 @@ struct CameraRawControls: View {
             ZStack {
                 graph(scope, mode: mode)
                     .frame(height: 110)
-                    .background(Color.black.opacity(0.35))
+                    .background(CompositorAppearance.graphBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 HStack {
                     clipButton(shadows: true)
@@ -73,7 +75,7 @@ struct CameraRawControls: View {
         } label: {
             Image(systemName: "triangle.fill")
                 .font(.caption2)
-                .foregroundStyle(on ? (shadows ? Color.blue : Color.red) : Color.white.opacity(0.55))
+                .foregroundStyle(on ? (shadows ? Color.blue : Color.red) : CompositorAppearance.ink.opacity(0.55))
         }
         .buttonStyle(.plain)
         .help(shadows ? "Show clipped shadows in blue on the preview." : "Show clipped highlights in red on the preview.")
@@ -99,7 +101,7 @@ struct CameraRawControls: View {
                     let row = index / CameraRawScope.scopeSide
                     let amount = min(1, scope.vectorscope[index] / peak)
                     let rect = CGRect(x: CGFloat(column) * cell, y: size.height - CGFloat(row + 1) * cell, width: cell + 0.2, height: cell + 0.2)
-                    context.fill(Path(rect), with: .color(.white.opacity(0.15 + 0.85 * amount)))
+                    context.fill(Path(rect), with: .color(CompositorAppearance.ink.opacity(0.15 + 0.85 * amount)))
                 }
             }
         }
@@ -136,16 +138,46 @@ struct CameraRawControls: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(section.displayName)
                 Spacer(minLength: 0)
-                if section == .light, raw.adjustsLight { eye(shown: session.filterEdit?.showsCameraRawLight ?? true, name: "Light", group: .light) }
-                if section == .color, raw.adjustsColor { eye(shown: session.filterEdit?.showsCameraRawColor ?? true, name: "Color", group: .color) }
-                if section == .effects, raw.adjustsEffects { eye(shown: session.filterEdit?.showsCameraRawEffects ?? true, name: "Effects", group: .effects) }
-                if section == .curve, raw.adjustsCurve { eye(shown: session.filterEdit?.showsCameraRawCurve ?? true, name: "Curve", group: .curve) }
-                if section == .colorMixer, raw.adjustsMixer { eye(shown: session.filterEdit?.showsCameraRawMixer ?? true, name: "Color Mixer", group: .mixer) }
-                if section == .colorGrading, raw.adjustsGrading { eye(shown: session.filterEdit?.showsCameraRawGrading ?? true, name: "Color Grading", group: .grading) }
-                if section == .detail, raw.adjustsDetail { eye(shown: session.filterEdit?.showsCameraRawDetail ?? true, name: "Detail", group: .detail) }
-                if section == .optics, raw.adjustsOptics { eye(shown: session.filterEdit?.showsCameraRawOptics ?? true, name: "Optics", group: .optics) }
-                if section == .geometry, raw.adjustsGeometry { eye(shown: session.filterEdit?.showsCameraRawGeometry ?? true, name: "Geometry", group: .geometry) }
-                if section == .calibration, raw.adjustsCalibration { eye(shown: session.filterEdit?.showsCameraRawCalibration ?? true, name: "Calibration", group: .calibration) }
+                if section == .light, raw.adjustsLight {
+                    eye(shown: session.filterEdit?.showsCameraRawLight ?? true, name: "Light", group: .light)
+                    resetButton(section.group)
+                }
+                if section == .color, raw.adjustsColor {
+                    eye(shown: session.filterEdit?.showsCameraRawColor ?? true, name: "Color", group: .color)
+                    resetButton(section.group)
+                }
+                if section == .effects, raw.adjustsEffects {
+                    eye(shown: session.filterEdit?.showsCameraRawEffects ?? true, name: "Effects", group: .effects)
+                    resetButton(section.group)
+                }
+                if section == .curve, raw.adjustsCurve {
+                    eye(shown: session.filterEdit?.showsCameraRawCurve ?? true, name: "Curve", group: .curve)
+                    resetButton(section.group)
+                }
+                if section == .colorMixer, raw.adjustsMixer {
+                    eye(shown: session.filterEdit?.showsCameraRawMixer ?? true, name: "Color Mixer", group: .mixer)
+                    resetButton(section.group)
+                }
+                if section == .colorGrading, raw.adjustsGrading {
+                    eye(shown: session.filterEdit?.showsCameraRawGrading ?? true, name: "Color Grading", group: .grading)
+                    resetButton(section.group)
+                }
+                if section == .detail, raw.adjustsDetail {
+                    eye(shown: session.filterEdit?.showsCameraRawDetail ?? true, name: "Detail", group: .detail)
+                    resetButton(section.group)
+                }
+                if section == .optics, raw.adjustsOptics {
+                    eye(shown: session.filterEdit?.showsCameraRawOptics ?? true, name: "Optics", group: .optics)
+                    resetButton(section.group)
+                }
+                if section == .geometry, raw.adjustsGeometry {
+                    eye(shown: session.filterEdit?.showsCameraRawGeometry ?? true, name: "Geometry", group: .geometry)
+                    resetButton(section.group)
+                }
+                if section == .calibration, raw.adjustsCalibration {
+                    eye(shown: session.filterEdit?.showsCameraRawCalibration ?? true, name: "Calibration", group: .calibration)
+                    resetButton(section.group)
+                }
             }
             if expanded.contains(section) {
                 switch section {
@@ -292,6 +324,17 @@ struct CameraRawControls: View {
         .accessibilityLabel(shown ? "Hide \(String(localized: name))" : "Show \(String(localized: name))")
     }
 
+    /// Puts an adjusted section back to its defaults.
+    private func resetButton(_ group: CameraRawGroup) -> some View {
+        Button { session.resetCameraRaw(group) } label: {
+            Image(systemName: "arrow.counterclockwise")
+        }
+        .buttonStyle(.borderless)
+        .disabled(session.filterEdit?.committing == true)
+        .help("Reset \(group.displayName) to its defaults")
+        .accessibilityLabel("Reset \(group.displayName)")
+    }
+
     private func slider(_ title: LocalizedStringResource, _ key: WritableKeyPath<CameraRawSettings, Double>, range: ClosedRange<Double>,
                         decimals: Int, clipping: CameraRawClipping?, track: CameraRawSliderTrack = .plain,
                         reset resetValue: Double = 0, help: LocalizedStringResource) -> some View {
@@ -311,6 +354,9 @@ struct CameraRawControls: View {
                       format: .number.precision(.fractionLength(0...decimals)))
                 .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing)
                 .help(Text(help))
+                .arrowSteps(ArrowStep.step(in: range), value: { raw[keyPath: key] }, change: { stepped in
+                    assign(key, min(range.upperBound, max(range.lowerBound, (stepped * step).rounded() / step)), clipping: nil)
+                })
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
@@ -382,5 +428,19 @@ struct CameraRawControls: View {
         case geometry = "Geometry"
         case calibration = "Calibration"
         var id: String { rawValue }
+        var group: CameraRawGroup {
+            switch self {
+            case .light: return .light
+            case .color: return .color
+            case .colorGrading: return .grading
+            case .effects: return .effects
+            case .curve: return .curve
+            case .colorMixer: return .mixer
+            case .detail: return .detail
+            case .optics: return .optics
+            case .geometry: return .geometry
+            case .calibration: return .calibration
+            }
+        }
     }
 }

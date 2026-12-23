@@ -542,7 +542,7 @@ struct TypeToolTests {
         #expect(pixels.red > 50 && pixels.dark > 50)
 
         let snapshot = try #require(session.projectSnapshot())
-        #expect(snapshot.manifest.version == 12)
+        #expect(snapshot.manifest.version == ProjectManifest.current)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("TextColors-\(UUID()).comp")
         defer { try? FileManager.default.removeItem(at: url) }
         try await ProjectStore.shared.save(snapshot, to: url)
@@ -1036,22 +1036,44 @@ struct TypeToolTests {
         session.textDraft?.style = try verticalStyle()
         #expect(session.finishText())
         let snapshot = try #require(session.projectSnapshot())
-        #expect(snapshot.manifest.version == 12)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Vertical-\(UUID()).comp")
         defer { try? FileManager.default.removeItem(at: url) }
         try await ProjectStore.shared.save(snapshot, to: url)
+        // Saved under this fork's own version, which upstream builds refuse, and past every version upstream checks.
+        let saved = try await ProjectStore.shared.load(from: url)
+        #expect(saved.manifest.version == ProjectManifest.verticalText)
+        #expect(ProjectManifest.verticalText > ProjectManifest.current)
         let reopened = makeSession()
-        reopened.installProject(try await ProjectStore.shared.load(from: url), from: url)
+        reopened.installProject(saved, from: url)
         let style = try #require(reopened.activeLayer?.liveText?.style)
         let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(style)) as? [String: Any])
         #expect(json["orientation"] as? String == "Vertical")
+        // This fork saved orientation as version 12, then 14, before upstream took those numbers.
         var legacy = snapshot.manifest
+        for version in [12, 14] {
+            legacy.version = version
+            try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
+            let earlier = try await ProjectStore.shared.load(from: url)
+            #expect(earlier.manifest.layers.first { $0.text != nil }?.text?.orientation == .vertical, "version \(version)")
+        }
         legacy.version = 11
         try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
         do {
             _ = try await ProjectStore.shared.load(from: url)
             Issue.record("Version 11 with orientation should be rejected")
         } catch ProjectError.invalid {}
+    }
+
+    /// Without vertical text a project keeps upstream's version, so it opens in upstream builds too.
+    @Test func horizontalTextKeepsUpstreamsVersion() async throws {
+        let session = makeSession()
+        session.beginText(at: .zero)
+        session.textDraft?.style.content = "abc"
+        #expect(session.finishText())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Horizontal-\(UUID()).comp")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await ProjectStore.shared.save(try #require(session.projectSnapshot()), to: url)
+        #expect(try await ProjectStore.shared.load(from: url).manifest.version == ProjectManifest.current)
     }
 
     @Test func verticalCJKStaysUprightAndLatinRotates() throws {
@@ -1085,6 +1107,30 @@ struct TypeToolTests {
             let image = try EditorSession.textImage(style)
             let first = try inkBounds(image, red: true), second = try inkBounds(image, red: false)
             #expect(abs(first.midX - second.midX - style.lineHeight) <= 1, "leading \(leading)")
+        }
+    }
+
+    @Test(arguments: ["Helvetica", "ArialMT"])
+    func verticalColumnSpacingIgnoresTheFacesInAColumn(font: String) throws {
+        // Hangul falls back to another face here, so these columns hold one face, the other or both.
+        for (text, first, second) in [("가\n가A", 0, 2), ("가\n가 ", 0, 2), ("가A\n가", 0, 3), ("A\n가A", 0, 3)] {
+            for leading: CGFloat in [260, 0] {
+                var style = try verticalStyle(text, font: font, leading: leading)
+                // Green is neither color `inkBounds` looks for.
+                style.red = 0; style.green = 1; style.blue = 0
+                style.colorRuns = [LayerTextColorRun(location: first, length: 1, red: 1, green: 0, blue: 0),
+                                   LayerTextColorRun(location: second, length: 1, red: 0, green: 0, blue: 1)]
+                let image = try EditorSession.textImage(style)
+                let spacing = try inkBounds(image, red: true).midX - inkBounds(image, red: false).midX
+                #expect(abs(spacing - style.lineHeight) <= 1, "\(text), leading \(leading): \(spacing)")
+            }
+        }
+    }
+
+    @Test func verticalPointTextKeepsItsLastColumnInsideThePadding() throws {
+        for text in ["A\n가", "가\ng"] {
+            let ink = try inkBounds(EditorSession.textImage(verticalStyle(text, font: "Helvetica")))
+            #expect(ink.minX >= LayerTextStyle.padding - 1, "\(text): \(ink.minX)")
         }
     }
 
@@ -1300,6 +1346,30 @@ struct TypeToolTests {
             }
             window.contentView = nil
         }
+    }
+
+    @Test func verticalEditorSetsMixedFacesWhereTheCanvasDrawsThem() throws {
+        let session = makeSession()
+        session.textDefaults = try verticalStyle("", font: "Helvetica")
+        session.beginText(at: CGPoint(x: 700, y: 50))
+        session.textDraft?.style.content = "가\nA\n가A"
+        let canvas = CanvasView(session: session)
+        canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        canvas.synchronizeDisplay()
+        let view = try #require(canvas.inlineTextEditor?.textView)
+        let style = try #require(session.textDraft?.style)
+        // The layout keeps its text alive, so it has to be held.
+        let layout = EditorSession.verticalLayout(style, size: EditorSession.textBoxSize(style)), drawn = layout.layoutManager
+        let typed = try #require(view.layoutManager)
+        typed.ensureLayout(for: try #require(view.textContainer))
+        try #require(drawn.numberOfGlyphs == 6 && typed.numberOfGlyphs == 6)
+        for glyph in 0..<drawn.numberOfGlyphs {
+            let column = drawn.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            #expect(abs(column.height - style.lineHeight) < 0.01)
+            #expect(abs(typed.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY - column.minY) < 0.01)
+            #expect(abs(typed.location(forGlyphAt: glyph).y - drawn.location(forGlyphAt: glyph).y) < 0.01)
+        }
+        withExtendedLifetime(layout) {}
     }
 
     @Test func verticalSelectionAndCaretCoverEmInsteadOfLeading() throws {

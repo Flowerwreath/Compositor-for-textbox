@@ -6,12 +6,42 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
     var session: EditorSession { workspace.current.session }
     var projects: ProjectController { workspace.current.controller }
     var showEditor: (() -> Void)?
-    /// Checks the update feed and installs new versions (Sparkle). Started only after launch: its first-run prompt,
-    /// shown during launch, kept the editor window from ever opening.
-    let updater = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    /// Whether the app is hosting its tests: XCTest's configuration is in the environment from launch, and XCTest itself
+    /// is loaded. The UI tests, which drive the app from outside, pass -SUEnableAutomaticChecks NO instead.
+    static var runsTests: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
+    }
+    /// Whether this build has an update feed. The fork ships without one: upstream's offers upstream's own builds, which
+    /// would replace the fork's text box, vertical text and Korean. Without a feed nothing about updates is shown.
+    static let hasUpdateFeed: Bool = {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "UpdateFeedURL") != nil { return true }
+        #endif
+        return Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
+    }()
+    /// Checks the update feed and installs new versions (Sparkle), offering each one with what's new listed in it.
+    /// Started only after launch: its first-run prompt, shown during launch, kept the editor window from ever opening.
+    private let updateDriver = UpdateDriver()
+    private let updaterDelegate = UpdaterDelegate()
+    private lazy var automation = EditorAutomation()
+    lazy var updater: SPUUpdater = {
+        let updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: updateDriver, delegate: updaterDelegate)
+        updateDriver.updater = updater
+        return updater
+    }()
 
     // Finder Open With and Dock drops, including files delivered during launch.
     func application(_ application: NSApplication, open urls: [URL]) {
+        let requests = urls.filter(EditorAutomation.isRequest)
+        automation.expect(requests.count)
+        // A file an MCP request is waiting for goes to it, not into a tab of its own.
+        let workspace = workspace
+        let others = urls.filter { url in
+            !EditorAutomation.isRequest(url) && !automation.claim(url) { files in Task { await workspace.receive(files) } }
+        }
+        guard !requests.isEmpty || !others.isEmpty else { return }
         // Reopening a window that's already showing makes SwiftUI rebuild it, so the app blinks out and back:
         // only a closed editor is reopened.
         if !application.windows.contains(where: { $0.isVisible && $0.identifier?.rawValue.hasPrefix("editor") == true }) {
@@ -20,8 +50,12 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
             // appears. A Dock click's reopen event makes the window, so the app sends itself one once launched.
             else { DispatchQueue.main.async { Self.reopen() } }
         }
-        application.activate()
-        Task { await workspace.receive(urls) }
+        if requests.isEmpty {
+            application.activate()
+            Task { await workspace.receive(others) }
+        } else {
+            Task { await automation.receive(requests, attachments: others, workspace: workspace) }
+        }
     }
 
     private static func reopen() {
@@ -34,10 +68,9 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         // AppKit's own switches for two of the Edit menu's text extras (see `removeSystemExtras`).
         UserDefaults.standard.register(defaults: ["NSDisabledDictationMenuItem": true, "NSDisabledCharacterPaletteMenuItem": true])
-        // Always dark, alerts and open/save panels included, whatever the Mac is set to.
-        NSApp.appearance = NSAppearance(named: .darkAqua)
-        // Slider knobs snap to a click on the track instead of gliding there.
-        SliderSnap.install()
+        CompositorAppearance.saved.apply()
+        // The Brush's pressure buttons wait for a tablet pen.
+        PenInput.install()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -51,10 +84,26 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
         // before the menu sees it.
         // Escape leaves fullscreen too, once there's nothing in progress for it to cancel first.
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, event.keyCode == 53, event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
-                  self.session.canvasOnly, self.session.escapeHasNothingToCancel, NSApp.keyWindow === self.projects.window,
+            guard let self, event.keyCode == 53, event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else { return event }
+            if let window = event.window, window.identifier == SettingsWindowMarker.identifier {
+                // Escape is assignable while the shortcut recorder has focus.
+                guard (window.firstResponder as? ShortcutRecorder.RecorderButton)?.recording != true else { return event }
+                window.close()
+                return nil
+            }
+            guard self.session.canvasOnly, self.session.escapeHasNothingToCancel, NSApp.keyWindow === self.projects.window,
                   !(NSApp.keyWindow?.firstResponder is NSText) else { return event }
             self.toggleCanvasOnly()
+            return nil
+        }
+        // ⌥⇧⌘W, Photoshop's newer Export As key, opens Export As too, as its menu's ⌥⇧⌘S does, unless the person has
+        // given the combination to another command.
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, event.charactersIgnoringModifiers?.lowercased() == "w",
+                  event.modifierFlags.intersection([.command, .control, .option, .shift]) == [.command, .option, .shift],
+                  NSApp.keyWindow === self.projects.window, self.session.document != nil, self.projects.canStart,
+                  !ShortcutSettings.shared.overrides.values.contains(ShortcutChord("w", 11)) else { return event }
+            Task { await self.projects.exportAs() }
             return nil
         }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -74,7 +123,17 @@ final class CompositorApplicationDelegate: NSObject, NSApplicationDelegate {
             guard let menu = note.object as? NSMenu, let index = note.userInfo?["NSMenuItemIndex"] as? Int else { return }
             MainActor.assumeIsolated { Self.removeIfSystemExtra(at: index, in: menu) }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [updater] in updater.startUpdater() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            // Ready for the first canvas, without the window having waited for it.
+            _ = GPUCanvasRenderer.shared
+            // Not while tests host the app: an update out since this build would come up as a modal alert and stop them.
+            guard Self.hasUpdateFeed, !Self.runsTests else { return }
+            do { try self?.updater.start() } catch { NSLog("Sparkle didn't start: \(error)") }
+            #if DEBUG
+            // Trying an update against a local feed: check straight away.
+            if UserDefaults.standard.string(forKey: "UpdateFeedURL") != nil { self?.updater.checkForUpdates() }
+            #endif
+        }
     }
 
     /// Black over everything but the window's inside in Canvas Only: the screen around it, its rounded corners and the

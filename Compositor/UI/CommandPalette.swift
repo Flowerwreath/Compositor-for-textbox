@@ -110,10 +110,34 @@ enum CommandPaletteMenu {
     /// (Window, Help) by identity, since AppKit translates their titles. The app menu, the first in the bar, is always
     /// left out.
     static func entries(in menu: NSMenu, skipping: Set<String>, skippingMenus: [NSMenu] = [],
-                        english: EnglishTitles = EnglishTitles(table: [:])) -> [CommandPaletteEntry] {
+                        english: EnglishTitles = EnglishTitles(table: [:]), for session: EditorSession,
+                        filters: FilterMenuSettings) -> [CommandPaletteEntry] {
         var seen: [String: Int] = [:]
-        return collect(menu, root: menu, path: [], skipping: skipping, skippingMenus: skippingMenus, english: english,
+        var result = collect(menu, root: menu, path: [], skipping: skipping, skippingMenus: skippingMenus, english: english,
                        seen: &seen)
+        // Hidden filters have no menu item to dispatch to. Keep both ways of running them in search.
+        let hidden = filters.hidden
+        guard !hidden.isEmpty else { return result }
+        if !skipping.contains("Filter") {
+            for kind in FilterMenuSettings.layerFilters + FilterMenuSettings.otherFilters where hidden.contains(kind) {
+                let path = CommandPaletteEntry.palettePath("Filter", kind.displayResource)
+                guard seen[path.title + "…"] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
+                result.append(CommandPaletteEntry(id: path.id + "…", title: path.title + "…", englishTitle: path.id + "…", shortcut: nil, isEnabled: session.canBeginFilter(kind)) {
+                    [weak session] in session?.beginFilter(kind)
+                })
+            }
+        }
+        if !skipping.contains("Layer"), !skipping.contains("New Adjustment Layer") {
+            for kind in AdjustmentKind.filters {
+                guard let filter = kind.filterKind, hidden.contains(filter) else { continue }
+                let path = CommandPaletteEntry.palettePath("Layer", "New Adjustment Layer", kind.displayResource)
+                guard seen[path.title + "…"] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
+                result.append(CommandPaletteEntry(id: path.id + "…", title: path.title + "…", englishTitle: path.id + "…", shortcut: nil, isEnabled: session.canEditLayers) {
+                    [weak session] in session?.addAdjustment(kind)
+                })
+            }
+        }
+        return result
     }
 
     private static func collect(_ menu: NSMenu, root: NSMenu, path: [String], skipping: Set<String>,
