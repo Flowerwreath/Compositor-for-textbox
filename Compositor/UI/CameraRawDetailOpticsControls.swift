@@ -99,7 +99,7 @@ struct CameraRawOpticsControls: View {
                 .help("Applies generic profile strength when camera metadata is not available.")
             if raw.optics.enableLensProfile {
                 Text("No lens metadata on this layer. Profile sliders set generic correction strength.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(CompositorText.detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 opticsSlider("Distortion", \.profileDistortion, range: CameraRawOpticsSettings.unitRange, reset: 100,
                              help: "How much of the profile distortion correction is applied.")
                 opticsSlider("Vignetting", \.profileVignetting, range: CameraRawOpticsSettings.unitRange, reset: 100,
@@ -123,7 +123,7 @@ struct CameraRawOpticsControls: View {
             }
             if session.filterEdit?.samplesDefringe == true {
                 Text("Click the fringe on the layer. Click the eyedropper again to stop.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CompositorText.detail).foregroundStyle(.secondary)
             }
             opticsSlider("Purple Amount", \.purpleAmount, range: CameraRawOpticsSettings.unitRange, reset: 0,
                          help: "Weakens purple fringes inside the purple hue range.")
@@ -170,14 +170,14 @@ struct CameraRawOpticsControls: View {
     private func hueRange(_ title: LocalizedStringResource, low: WritableKeyPath<CameraRawOpticsSettings, Double>,
                           high: WritableKeyPath<CameraRawOpticsSettings, Double>, help: LocalizedStringResource) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary).help(Text(help))
+            Text(title).font(CompositorText.detail).foregroundStyle(.secondary).help(Text(help))
             HStack(spacing: 8) {
-                Text("Low").font(.caption2).help("Start of the hue range, in degrees.")
+                Text("Low").font(CompositorText.detail).help("Start of the hue range, in degrees.")
                 CameraRawSlider(value: raw.optics[keyPath: low], range: CameraRawOpticsSettings.hueRange, track: .plain,
                                 help: "Start of the hue range, in degrees.",
                                 onChange: { value in update { $0.cameraRaw.optics[keyPath: low] = value.rounded() } },
                                 onReset: { update { $0.cameraRaw.optics[keyPath: low] = title.key.contains("Purple") ? 270 : 60 } })
-                Text("High").font(.caption2).help("End of the hue range, in degrees.")
+                Text("High").font(CompositorText.detail).help("End of the hue range, in degrees.")
                 CameraRawSlider(value: raw.optics[keyPath: high], range: CameraRawOpticsSettings.hueRange, track: .plain,
                                 help: "End of the hue range, in degrees.",
                                 onChange: { value in update { $0.cameraRaw.optics[keyPath: high] = value.rounded() } },

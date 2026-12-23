@@ -25,7 +25,7 @@ struct CameraRawGeometryControls: View {
                 .tint(session.filterEdit?.drawingCameraRawGeometryGuide == true ? Color.accentColor : Color.secondary)
                 if session.filterEdit?.drawingCameraRawGeometryGuide == true {
                     Text("Drag on the layer to place a guide. Draw at least two lines.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CompositorText.detail).foregroundStyle(.secondary)
                 }
                 if !raw.geometry.guides.isEmpty {
                     Button("Clear Guides") {
@@ -101,7 +101,7 @@ struct CameraRawCalibrationControls: View {
             }
             .help("Chooses how strongly the calibration sliders below are applied. Version 6 is the current default.")
             Text(raw.calibration.process.summary)
-                .font(.caption)
+                .font(CompositorText.detail)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(raw.calibration.process.summary)

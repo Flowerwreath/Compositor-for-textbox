@@ -159,7 +159,7 @@ struct SpectrumEditor: View {
             handles
             spectrum(after: true)
             Text(settings.band.handles.map { "\(Int($0.rounded()))°" }.joined(separator: "   "))
-                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .font(CompositorText.detail.monospacedDigit()).foregroundStyle(.secondary)
         }
     }
 

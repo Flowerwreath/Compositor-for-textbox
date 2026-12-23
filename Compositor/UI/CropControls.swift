@@ -11,7 +11,7 @@ struct CropControls: View {
     @State private var customRatio = "4:5"
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: ToolHeaderStyle.spacing) {
             Text("Crop").font(ToolHeaderStyle.titleFont)
             Picker("Ratio", selection: ratioSelection) {
                 // Grouped by shape: general choices, square, wide, tall.
@@ -32,10 +32,10 @@ struct CropControls: View {
                             .textFieldStyle(.roundedBorder)
                             .onSubmit { applyCustomRatio() }
                         Text("Width:height, such as 4:5 or 3:2")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(CompositorText.detail).foregroundStyle(.secondary)
                         if CropGeometry.ratio(customRatio) == nil {
                             Text("Enter a positive ratio within the document size limits.")
-                                .font(.caption).foregroundStyle(.orange)
+                                .font(CompositorText.detail).foregroundStyle(.orange)
                         }
                         HStack {
                             Button("Cancel") { showsCustomRatio = false }

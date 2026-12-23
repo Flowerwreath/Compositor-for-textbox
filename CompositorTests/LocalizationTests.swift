@@ -17,6 +17,13 @@ struct LocalizationTests {
         #expect(L10n.text("Cancel") == "Cancel", "tests run in English")
     }
 
+    /// Photoshop's Korean has one name for each of these pairs; side by side in the tool bars they read as the same option.
+    @Test(arguments: [("Auto Select", "Magic Wand"), ("Auto Select", "Wand"), ("Aligned", "Align"), ("New", "New project (drop)")])
+    func differentOptionsHaveDifferentKoreanNames(first: String, second: String) throws {
+        let korean = try #require(L10n.koreanBundle)
+        #expect(L10n.text(first, bundle: korean) != L10n.text(second, bundle: korean))
+    }
+
     /// Names are made and checked through one closure, so "레이어 1" is skipped in Korean as "Layer 1" is in English.
     @Test func freeNamesSkipTakenOnesInTheSameLanguage() {
         #expect(L10n.firstFreeName({ "레이어 \($0)" }, avoiding: ["레이어 1", "Layer 2"]) == "레이어 2")

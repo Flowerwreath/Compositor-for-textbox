@@ -7,6 +7,8 @@ struct LayersPanel: View {
     /// No narrower than the footer: its icons can't shrink, and a footer wider than the panel pushed everything in
     /// it out past both edges, over the edge that resizes it.
     static let widths: ClosedRange<Double> = 261...372
+    /// The margin its title, controls and footer icons all start from.
+    static let inset: CGFloat = 12
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -63,9 +65,9 @@ private struct LayersUnavailableView<Content: View>: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: systemImage).font(.system(size: 25, weight: .light))
-            Text(title).font(.callout.weight(.medium))
+            Text(title).font(CompositorText.control.weight(.medium))
             content()
-                .font(.caption).multilineTextAlignment(.center)
+                .font(CompositorText.detail).multilineTextAlignment(.center)
         }
         .foregroundStyle(.secondary).padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -113,7 +115,7 @@ struct LayersFooter: View {
                 .disabled(!session.layersLookEditable || session.activeLayer == nil)
         }
         .buttonStyle(.plain).foregroundStyle(.secondary)
-        .padding(.horizontal, 8).padding(.vertical, 4) // Plus the hit areas' 8 and 12: the original 16.
+        .padding(.horizontal, LayersPanel.inset - 8).padding(.vertical, 4) // Plus the hit areas' 8 and 12.
         .frame(height: Self.height)
     }
 }

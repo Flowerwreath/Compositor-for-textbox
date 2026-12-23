@@ -6,7 +6,7 @@ import ImageIO
 nonisolated enum NewCanvasUnit: String, CaseIterable, Sendable {
     case pixels = "px", inches = "in", centimeters = "cm", millimeters = "mm"
 
-    /// The unit written out, for the summary line's pill.
+    /// The unit written out, for its menu.
     var name: String {
         switch self {
         case .pixels: String(localized: "Pixels")
@@ -15,8 +15,6 @@ nonisolated enum NewCanvasUnit: String, CaseIterable, Sendable {
         case .millimeters: String(localized: "Millimeters")
         }
     }
-    /// The next unit, for the pill: px → in → cm → mm → px.
-    var next: NewCanvasUnit { Self.allCases[(Self.allCases.firstIndex(of: self)! + 1) % Self.allCases.count] }
     private var perInch: Double? {
         switch self {
         case .pixels: nil
@@ -46,12 +44,11 @@ nonisolated enum NewCanvasBackground: String, CaseIterable, Sendable {
     case transparent, white, black
     var title: String {
         switch self {
-        case .transparent: String(localized: "Transparent canvas")
-        case .white: String(localized: "White canvas")
-        case .black: String(localized: "Black canvas")
+        case .transparent: String(localized: "Transparent")
+        case .white: String(localized: "White")
+        case .black: String(localized: "Black")
         }
     }
-    var next: NewCanvasBackground { Self.allCases[(Self.allCases.firstIndex(of: self)! + 1) % Self.allCases.count] }
     var color: CGColor? {
         switch self {
         case .transparent: nil
@@ -65,6 +62,9 @@ struct NewCanvasSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     let session: EditorSession
     var onOpen: (() -> Void)? = nil
+    /// The projects offered under the form, newest first.
+    var recentProjects: [URL] = []
+    var onOpenRecent: ((URL) -> Void)? = nil
     @AppStorage("newCanvas.width") private var lastWidth = 1920
     @AppStorage("newCanvas.height") private var lastHeight = 1080
     @State private var width = "1920"
@@ -79,9 +79,10 @@ struct NewCanvasSheet: View {
     private var pixelWidth: Int? { unit.pixels(width, resolution: resolution) }
     private var pixelHeight: Int? { unit.pixels(height, resolution: resolution) }
     private var valid: Bool { pixelWidth != nil && pixelHeight != nil }
-    private var resolutionHelp: String {
-        let size = unit != .pixels ? pixelWidth.flatMap { w in pixelHeight.map { h in String(localized: " · \(Int(resolution)) DPI: \(w) × \(h) pixels") } } : nil
-        return String(localized: "Resolution: 72 for screens, 300 for print. Click to switch.") + (size ?? "")
+    /// In print units, the pixels the size comes to: what's typed doesn't say.
+    private var printPixels: String? {
+        guard unit != .pixels, let w = pixelWidth, let h = pixelHeight else { return nil }
+        return "\(w) × \(h) px"
     }
     /// Shows the sizes in another unit, the same canvas written differently.
     private func switchUnit(to new: NewCanvasUnit) {
@@ -97,62 +98,30 @@ struct NewCanvasSheet: View {
         height = unit.text(h, resolution: resolution)
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(spacing: 14) {
-                HStack {
-                    Text("New canvas").font(.title2.weight(.semibold))
-                    Spacer()
-                    // Preset sizes, tucked into a More button; the size in use is checked.
-                    Menu {
-                        Picker("Size", selection: preset) {
-                            Text("Custom").tag(CanvasPreset?.none)
-                            ForEach(CanvasPreset.groups.indices, id: \.self) { group in
-                                Divider()
-                                ForEach(CanvasPreset.groups[group]) { Text(L10n.text($0.title)).tag(CanvasPreset?.some($0)) }
-                            }
-                        }
-                        .pickerStyle(.inline).labelsHidden()
-                    } label: {
-                        // Three dots drawn exactly (a rotated symbol keeps its sideways width), flush with the fields'
-                        // right edge; the frame keeps it easy to click.
-                        VStack(spacing: 2.5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: 2.5, height: 2.5) } }
-                            .foregroundStyle(.primary)
-                            .frame(width: 28, height: 28, alignment: .trailing)
-                            // Clickable a little past the dots on the right too, without moving them off the edge.
-                            .padding(.trailing, 10)
-                            .contentShape(Rectangle())
-                            .padding(.trailing, -10)
-                    }
-                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                    .help("Preset sizes for screens and common formats")
-                    .accessibilityLabel("Preset sizes")
-                }
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            Text("New canvas").font(.title2.weight(.semibold))
             HStack(spacing: 16) {
                 dimension("Width", text: $width, field: .width)
                 Image(systemName: "multiply").foregroundStyle(.tertiary).padding(.top, 20)
                 dimension("Height", text: $height, field: .height)
             }
-            // The settings are pills, each changed the same way: click to step to the next choice.
-            HStack(spacing: 4) {
-                CyclePill(background.title, help: String(localized: "Start see-through, or with a white or black Background layer. Click to switch.")) {
-                    background = background.next
-                }
-                .accessibilityIdentifier("canvasBackground")
-                Text("·")
-                CyclePill(unit.name, help: String(localized: "Units: pixels, inches, centimeters or millimeters. Click to switch.")) {
-                    switchUnit(to: unit.next)
-                }
-                .accessibilityIdentifier("canvasUnit")
-                Text("·")
-                // In print units the pixels follow the DPI; in pixels, the DPI is just stored with the file. The pixel
-                // size it makes is in the pill's hover text, out of the way until it's wanted.
-                CyclePill("\(Int(resolution)) DPI", help: resolutionHelp) {
-                    resolution = resolution == 300 ? 72 : 300
+            presets
+            HStack(alignment: .top, spacing: 12) {
+                setting("Background", selection: $background, options: NewCanvasBackground.allCases) { $0.title }
+                    .help("Start see-through, or with a white or black Background layer")
+                    .accessibilityIdentifier("canvasBackground")
+                setting("Units", selection: Binding(get: { unit }, set: { switchUnit(to: $0) }), options: NewCanvasUnit.allCases) { $0.name }
+                    .accessibilityIdentifier("canvasUnit")
+                // In print units the pixels follow the DPI; in pixels, the DPI is just stored with the file.
+                setting("Resolution", selection: $resolution, options: [72, 300]) {
+                    $0 == 300 ? String(localized: "300 DPI (print)") : String(localized: "72 DPI (screen)")
                 }
                 .accessibilityIdentifier("canvasResolution")
             }
-            .font(.callout).foregroundStyle(.secondary)
+            if let printPixels {
+                Text(printPixels).font(CompositorText.control.monospacedDigit()).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("canvasPrintPixels")
+            }
             if !valid {
                 Text(unit == .pixels ? "Enter whole numbers from 1 to \(DocumentLimits.maxSide.formatted()) pixels."
                                      : "Enter a size up to \(DocumentLimits.maxSide.formatted()) pixels at this DPI.")
@@ -170,6 +139,16 @@ struct NewCanvasSheet: View {
                 }
                 .configuredNativeShortcut(.return).buttonStyle(.borderedProminent)
                 .disabled(!valid).accessibilityIdentifier("createCanvas")
+            }
+            // Left out of a window too short for both: the form comes first.
+            if !recentProjects.isEmpty, let onOpenRecent {
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Divider()
+                        RecentProjectCards(urls: recentProjects, open: onOpenRecent)
+                    }
+                    Color.clear.frame(height: 0)
+                }
             }
         }
         .padding(28).frame(maxWidth: 500)
@@ -193,6 +172,59 @@ struct NewCanvasSheet: View {
                 set: { if let chosen = $0 { setPixels(chosen.width, chosen.height) } })
     }
 
+    /// The sizes most often wanted, a click each, and a menu of them all; the one in use is lit.
+    private var presets: some View {
+        ViewThatFits(in: .horizontal) {
+            presetRow(CanvasPreset.featured)
+            presetRow(Array(CanvasPreset.featured.prefix(3)))
+            presetRow(Array(CanvasPreset.featured.prefix(2)))
+        }
+    }
+    private func presetRow(_ shown: [CanvasPreset]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(shown) { item in
+                let selected = preset.wrappedValue == item
+                Button { preset.wrappedValue = item } label: {
+                    Text(L10n.text(item.title)).font(CompositorText.control).lineLimit(1).fixedSize()
+                        .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                        .padding(.horizontal, 10).frame(height: 24)
+                        .background(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(CompositorAppearance.ink.opacity(0.09)),
+                                    in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help(Text(verbatim: "\(item.width) × \(item.height) px"))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Menu("More sizes") {
+                Picker("Size", selection: preset) {
+                    Text("Custom").tag(CanvasPreset?.none)
+                    ForEach(CanvasPreset.groups.indices, id: \.self) { group in
+                        Divider()
+                        ForEach(CanvasPreset.groups[group]) { Text(L10n.text($0.title)).tag(CanvasPreset?.some($0)) }
+                    }
+                }
+                .pickerStyle(.inline).labelsHidden()
+            }
+            .font(CompositorText.control).fixedSize()
+            .help("Preset sizes for screens and common formats")
+            .accessibilityLabel("Preset sizes")
+        }
+    }
+
+    /// A choice under its name, as the size fields are.
+    private func setting<Value: Hashable>(_ title: LocalizedStringKey, selection: Binding<Value>, options: [Value],
+                                          name: @escaping (Value) -> String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(CompositorText.control.weight(.medium))
+            Picker(title, selection: selection) {
+                ForEach(options, id: \.self) { Text(name($0)).tag($0) }
+            }
+            .labelsHidden().pickerStyle(.menu).buttonSizing(.flexible)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     static func clipboardDimensions(_ pasteboard: NSPasteboard = .general) -> (width: Int, height: Int)? {
         for type in [NSPasteboard.PasteboardType.png, .tiff] {
             guard let data = pasteboard.data(forType: type),
@@ -211,7 +243,7 @@ struct NewCanvasSheet: View {
     }
     private func dimension(_ title: LocalizedStringResource, text: Binding<String>, field: Field) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.callout.weight(.medium))
+            Text(title).font(CompositorText.control.weight(.medium))
             HStack {
                 TextField(String(localized: title), text: text).textFieldStyle(.plain)
                     .focused($focusedField, equals: field)
@@ -223,26 +255,6 @@ struct NewCanvasSheet: View {
             .padding(12).background(colorScheme == .light ? AnyShapeStyle(Color.white.opacity(0.6)) : AnyShapeStyle(.quaternary.opacity(0.5)),
                                     in: RoundedRectangle(cornerRadius: 7))
         }
-    }
-}
-
-/// A setting that steps through its few values when clicked, shown as plain text that gains a soft pill on hover.
-private struct CyclePill: View {
-    let title: String
-    let help: String
-    let action: () -> Void
-    @State private var hovering = false
-    init(_ title: String, help: String, action: @escaping () -> Void) { self.title = title; self.help = help; self.action = action }
-    var body: some View {
-        Button(action: action) {
-            Text(title).foregroundStyle(.secondary).monospacedDigit()
-                .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(.quaternary.opacity(hovering ? 1 : 0), in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .help(Text(help))
     }
 }
 
@@ -274,4 +286,6 @@ struct CanvasPreset: Identifiable, Hashable {
         ],
     ]
     static let all = groups.flatMap { $0 }
+    /// The ones shown as buttons, the likeliest first.
+    static let featured = ["1080p", "4K", "Instagram Square", "Instagram Story"].compactMap { title in all.first { $0.title == title } }
 }

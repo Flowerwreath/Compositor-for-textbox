@@ -92,7 +92,7 @@ struct CurvesControls: View {
                     settings.channels[settings.channel.index] = p
                 }.onEnded { _ in dragging = nil })
             } }
-            Text("Click to add a point. Drag to adjust.").font(.caption).foregroundStyle(.secondary)
+            Text("Click to add a point. Drag to adjust.").font(CompositorText.detail).foregroundStyle(.secondary)
             HStack {
                 if let selected, points.indices.contains(selected) {
                     Text("Input \(Int(points[selected].x)) · Output \(Int(points[selected].y))").monospacedDigit()

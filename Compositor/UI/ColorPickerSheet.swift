@@ -32,7 +32,7 @@ struct ColorPickerSheet: View {
             HStack(spacing: 8) {
                 // A dialog covers the canvas, so there's nothing to sample.
                 if case .dialog = state.target {} else {
-                    Text("Click the canvas to sample").font(.caption).foregroundStyle(.secondary).fixedSize()
+                    Text("Click the canvas to sample").font(CompositorText.detail).foregroundStyle(.secondary).fixedSize()
                 }
                 Spacer(minLength: 12)
                 Button("Cancel") { finish(false) }.configuredNativeShortcut(.escape)

@@ -51,7 +51,7 @@ struct ContentView: View {
                 Divider()
             }
             if session.tool == .eyedropper {
-                HStack(spacing: 16) {
+                HStack(spacing: ToolHeaderStyle.spacing) {
                     Text("Eyedropper").font(ToolHeaderStyle.titleFont)
                     Toggle("Sample Ring", isOn: $session.showsSampleRing).toggleStyle(.checkbox)
                     Spacer()
@@ -68,7 +68,7 @@ struct ContentView: View {
             }
             // No tool (A) keeps the header, so the canvas doesn't jump.
             if session.tool == .idle {
-                HStack(spacing: 16) {
+                HStack(spacing: ToolHeaderStyle.spacing) {
                     Text("Select a tool").font(ToolHeaderStyle.titleFont)
                     Spacer()
                 }.padding(.horizontal, 18).toolHeaderBar()
@@ -297,7 +297,9 @@ struct ContentView: View {
     }
     private var welcome: some View {
         NewCanvasSheet(session: session,
-            onOpen: { Task { await applicationDelegate?.projects.open() } })
+            onOpen: { Task { await applicationDelegate?.projects.open() } },
+            recentProjects: RecentProjects.shared.urls,
+            onOpenRecent: { url in Task { await applicationDelegate?.projects.open(url) } })
     }
 }
 

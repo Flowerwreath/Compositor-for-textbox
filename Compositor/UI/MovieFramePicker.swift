@@ -116,7 +116,7 @@ struct MovieTimeline: View {
                 if !value, let item = playback.player.currentItem { Self.useSound(true, in: item) }
             }
         }
-        .overlay(alignment: .topLeading) { if let failure { Text(failure).font(.caption).offset(y: -15) } }
+        .overlay(alignment: .topLeading) { if let failure { Text(failure).font(CompositorText.detail).offset(y: -15) } }
         .task(id: session.moviePlayback.map { ObjectIdentifier($0.player) }) {
             guard let playback = session.moviePlayback, playback.id == layer.id else { return }
             await showFrames(from: playback.player)
