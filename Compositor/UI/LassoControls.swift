@@ -57,10 +57,7 @@ struct LassoControls: View {
                 }
             }
             Spacer(minLength: 0)
-            if let selection = session.selection {
-                if selection.isEmpty { Text("Empty selection").foregroundStyle(.secondary) }
-                Button("Deselect") { session.deselect() }.disabled(!session.canEditSelection)
-            }
+            SelectionActions(session: session)
         }
         .padding(.horizontal, 18).toolHeaderBar().releasesFocusOnCommit(session)
         .disabled(session.showsBusy || !session.hasDocument)

@@ -38,9 +38,7 @@ extension EditorSession {
         // Outer edit: closed by commitTransform (merge) or cancelTransform (restore).
         beginEdit("Transform Selection")
         await clearSelectedPixels()
-        let asset = lifted.image.bitsPerComponent > 8
-            ? try? DeepLayer.asset(lifted.image, name: String(localized: "Floating Selection"))
-            : (try? PixelInvert.thumbnail(of: lifted.image)).map { ImportedImage(image: lifted.image, thumbnail: $0, name: String(localized: "Floating Selection")) }
+        let asset = try? liftedAsset(lifted.image, name: String(localized: "Floating Selection"))
         guard let index = self.document?.layers.firstIndex(where: { $0.id == source.id }), let asset else {
             self.document = before
             endEdit()

@@ -132,6 +132,67 @@ struct SelectionClipboardTests {
         #expect(session.activeLayer?.asset?.image === source.asset?.image)
     }
 
+    /// ⇧⌘J: the pixels leave their layer for a new one in place, in one undo step, without going through the clipboard.
+    @Test func layerViaCutMovesTheSelectionToANewLayerAsOneUndo() async throws {
+        let session = await makeSession()
+        let source = try #require(session.activeLayerID)
+        select(session, CGRect(x: 40, y: 10, width: 20, height: 20)) // Straddles red and blue.
+        let before = session.document, count = session.history.undoCount
+        let clipboard = EditorSession.pasteboard.changeCount
+        #expect(session.canLayerViaCut)
+        await session.layerViaCut()
+        #expect(session.history.undoCount == count + 1 && session.history.undoName == "Layer via Cut")
+        #expect(EditorSession.pasteboard.changeCount == clipboard, "the clipboard is left alone")
+        #expect(session.document?.layers.map(\.id) == [source, session.activeLayerID].compactMap { $0 }, "just above its source")
+        let cut = try #require(session.activeLayer)
+        #expect(cut.id != source && cut.name == "Layer 2" && session.selection == nil)
+        #expect(cut.transform.origin == CGPoint(x: 40, y: 10) && cut.size == CGSize(width: 20, height: 20))
+        #expect(try await layerPixel(session, cut.id, x: 45, y: 15) == [255, 0, 0, 255])
+        #expect(try await layerPixel(session, cut.id, x: 55, y: 15) == [0, 0, 255, 255])
+        #expect(try await layerPixel(session, source, x: 45, y: 15)[3] == 0, "a hole where they were")
+        #expect(try await layerPixel(session, source, x: 35, y: 15) == [255, 0, 0, 255], "the rest stays")
+        session.undo()
+        #expect(session.document == before && session.activeLayerID == source)
+        session.redo()
+        #expect(session.document?.layers.count == 2 && session.activeLayerID == cut.id)
+    }
+
+    /// The canvas looks the same after the cut: the new layer takes its source's opacity, blend mode and clipping.
+    @Test func layerViaCutKeepsHowTheLayerLooks() async throws {
+        let session = await makeSession()
+        let base = try #require(session.activeLayerID)
+        session.duplicateActiveLayer()
+        let source = try #require(session.activeLayerID)
+        let index = try #require(session.document?.layers.firstIndex { $0.id == source })
+        session.document?.layers[index].opacity = 0.5
+        session.document?.layers[index].blendMode = .multiply
+        session.document?.layers[index].maskSourceID = base
+        select(session, CGRect(x: 60, y: 0, width: 10, height: 40))
+        let before = try pixel(try await render(session), x: 65, y: 15)
+        await session.layerViaCut()
+        let cut = try #require(session.activeLayer)
+        #expect(cut.id != source && cut.opacity == 0.5 && cut.blendMode == .multiply && cut.maskSourceID == base)
+        #expect(try pixel(try await render(session), x: 65, y: 15) == before)
+    }
+
+    @Test func layerViaCutNeedsSelectedPixelsItCanClear() async throws {
+        let session = await makeSession()
+        let index = try #require(session.document?.layers.firstIndex { $0.id == session.activeLayerID })
+        #expect(!session.canLayerViaCut, "nothing selected")
+        select(session, CGRect(x: 10, y: 10, width: 10, height: 10))
+        session.document?.layers[index].isVisible = false
+        #expect(!session.canLayerViaCut, "a hidden layer")
+        session.document?.layers[index].isVisible = true
+        #expect(session.canLayerViaCut)
+        // Selected beside the layer's pixels: nothing to cut, so no empty layer and no undo step.
+        await session.clearSelectedPixels()
+        session.document?.layers[index].transform.origin.x += 50
+        select(session, CGRect(x: 0, y: 0, width: 20, height: 20))
+        let before = session.document, count = session.history.undoCount
+        await session.layerViaCut()
+        #expect(session.document == before && session.history.undoCount == count)
+    }
+
     @Test func duplicateGIFReservesThumbnailBudgetForEachSavedLayer() throws {
         let asset = try LiveMaskTests().asset([255, 255, 255, 255])
         let context = try BrushRaster.context(width: 96, height: 96, mask: false)

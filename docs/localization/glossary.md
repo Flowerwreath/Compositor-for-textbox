@@ -111,6 +111,7 @@ Compositor를 한국어로 옮길 때의 기준이에요. 번역할 때 이 표�
 | Delete Layer / Delete Layers | 레이어 삭제 | PS |
 | Rename Layer | 레이어 이름 바꾸기 | PS |
 | Layer via Copy | 복사한 레이어 | PS |
+| Layer via Cut | 오린 레이어 | PS |
 | Folder / New Folder | 폴더 / 새 폴더 | 자체(사용자 결정, Photoshop은 "그룹") |
 | Group Layers / Ungroup Layers | 레이어 그룹화 / 레이어 그룹 해제 | PS |
 | Move Out of Folder | 폴더 밖으로 이동 | 자체 |

@@ -3639,6 +3639,16 @@
         }
       }
     },
+    "Copy the selected pixels to a new layer" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 픽셀을 새 레이어로 복사합니다"
+          }
+        }
+      }
+    },
     "Couldn't add Compositor to ChatGPT's settings." : {
       "localizations" : {
         "ko" : {
@@ -4014,6 +4024,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "잘라내기"
+          }
+        }
+      }
+    },
+    "Cut the selected pixels out of their layer, onto a new one" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 픽셀을 원래 레이어에서 오려 새 레이어로 만듭니다"
           }
         }
       }
@@ -8691,6 +8711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사한 레이어"
+          }
+        }
+      }
+    },
+    "Layer via Cut" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오린 레이어"
           }
         }
       }

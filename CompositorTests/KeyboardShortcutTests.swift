@@ -40,6 +40,14 @@ struct KeyboardShortcutTests {
 }
 
 extension KeyboardShortcutTests {
+    @Test func layerViaCutIsShiftCommandJAndCanBeChanged() throws {
+        let settings = ShortcutSettings(defaults: try defaults())
+        let cut = try #require(ShortcutDefinition.all.first { $0.isMenu && $0.title == "Layer via Cut" })
+        #expect(settings.menu("j", modifiers: [.command, .shift]) == ShortcutChord("j", 9))
+        settings.save([cut.id: ShortcutChord("j", 3)])
+        #expect(settings.menu("j", modifiers: [.command, .shift]) == ShortcutChord("j", 3))
+    }
+
     @Test func cmykItemsStartWithoutAKeyAndTakeOne() throws {
         let settings = ShortcutSettings(defaults: try defaults())
         #expect(settings.assigned("CMYK Proof Colors") == nil)

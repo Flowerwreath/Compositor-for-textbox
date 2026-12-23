@@ -246,6 +246,47 @@ extension EditorSession {
         } catch { brushError = error.localizedDescription }
     }
 
+    /// Layer via Cut takes what Transform Selection can lift: selected pixels of one visible layer.
+    var canLayerViaCut: Bool { canTransformSelection }
+
+    /// ⇧⌘J (Layer via Cut): the selection's pixels leave their layer for a new one just above it, in place, as one undo
+    /// step. Unlike Layer via Copy, the new layer takes over how its source shows (opacity, blend mode, clipping), as
+    /// the pixels are no longer there to show it.
+    func layerViaCut() async {
+        guard canLayerViaCut, let source = activeLayer else { return }
+        finishOpacityEdit()
+        do {
+            let edit = try makeRasterEdit(for: source)
+            try edit.clearPixels()
+            guard !edit.patches.isEmpty,
+                  let lifted = try renderSelectedPixels(from: source, mask: false, sixteenBit: source.asset?.deep != nil) else {
+                NSSound.beep(); return
+            }
+            let name = nextLayerName()
+            var layer = ImageLayer(asset: try liftedAsset(lifted.image, name: name), origin: lifted.region.origin)
+            layer.name = name
+            layer.parentID = source.parentID
+            layer.opacity = source.opacity
+            layer.blendMode = source.blendMode
+            layer.maskSourceID = source.maskSourceID
+            try await commitRasterEdit(edit, name: "Layer via Cut") {
+                guard var layers = self.document?.layers, let index = layers.firstIndex(where: { $0.id == source.id }) else { return }
+                layers.insert(layer, at: index + 1)
+                Self.adoptClipping(layer.id, in: &layers)
+                self.document?.layers = layers
+                self.document?.selection = nil
+                self.activeLayerID = layer.id
+            }
+            brushRevision += 1
+        } catch { brushError = error.localizedDescription }
+    }
+
+    /// Pixels lifted off a layer as another layer's: 16-bit if they were lifted at 16 bits.
+    func liftedAsset(_ image: CGImage, name: String) throws -> ImportedImage {
+        image.bitsPerComponent > 8 ? try DeepLayer.asset(image, name: name)
+            : ImportedImage(image: image, thumbnail: try PixelInvert.thumbnail(of: image), name: name)
+    }
+
     /// The selected layers Copy and Duplicate take whole, in document order, leaving out any inside a selected folder.
     private func copiedLayerIDs() -> [UUID] {
         let selected = selectedLayerIDs.union(activeLayerID.map { [$0] } ?? [])
