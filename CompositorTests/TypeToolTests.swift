@@ -1110,6 +1110,30 @@ struct TypeToolTests {
         }
     }
 
+    @Test(arguments: ["Helvetica", "ArialMT"])
+    func verticalColumnSpacingIgnoresTheFacesInAColumn(font: String) throws {
+        // Hangul falls back to another face here, so these columns hold one face, the other or both.
+        for (text, first, second) in [("가\n가A", 0, 2), ("가\n가 ", 0, 2), ("가A\n가", 0, 3), ("A\n가A", 0, 3)] {
+            for leading: CGFloat in [260, 0] {
+                var style = try verticalStyle(text, font: font, leading: leading)
+                // Green is neither color `inkBounds` looks for.
+                style.red = 0; style.green = 1; style.blue = 0
+                style.colorRuns = [LayerTextColorRun(location: first, length: 1, red: 1, green: 0, blue: 0),
+                                   LayerTextColorRun(location: second, length: 1, red: 0, green: 0, blue: 1)]
+                let image = try EditorSession.textImage(style)
+                let spacing = try inkBounds(image, red: true).midX - inkBounds(image, red: false).midX
+                #expect(abs(spacing - style.lineHeight) <= 1, "\(text), leading \(leading): \(spacing)")
+            }
+        }
+    }
+
+    @Test func verticalPointTextKeepsItsLastColumnInsideThePadding() throws {
+        for text in ["A\n가", "가\ng"] {
+            let ink = try inkBounds(EditorSession.textImage(verticalStyle(text, font: "Helvetica")))
+            #expect(ink.minX >= LayerTextStyle.padding - 1, "\(text): \(ink.minX)")
+        }
+    }
+
     @Test func verticalFirstEmBoxMeetsRightPaddingWithAnyLeading() throws {
         for (text, name) in [("가", "AppleSDGothicNeo-Regular"), ("あ", "HiraginoSans-W3")] {
             for leading: CGFloat in [60, 200, 0] {
@@ -1322,6 +1346,30 @@ struct TypeToolTests {
             }
             window.contentView = nil
         }
+    }
+
+    @Test func verticalEditorSetsMixedFacesWhereTheCanvasDrawsThem() throws {
+        let session = makeSession()
+        session.textDefaults = try verticalStyle("", font: "Helvetica")
+        session.beginText(at: CGPoint(x: 700, y: 50))
+        session.textDraft?.style.content = "가\nA\n가A"
+        let canvas = CanvasView(session: session)
+        canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        canvas.synchronizeDisplay()
+        let view = try #require(canvas.inlineTextEditor?.textView)
+        let style = try #require(session.textDraft?.style)
+        // The layout keeps its text alive, so it has to be held.
+        let layout = EditorSession.verticalLayout(style, size: EditorSession.textBoxSize(style)), drawn = layout.layoutManager
+        let typed = try #require(view.layoutManager)
+        typed.ensureLayout(for: try #require(view.textContainer))
+        try #require(drawn.numberOfGlyphs == 6 && typed.numberOfGlyphs == 6)
+        for glyph in 0..<drawn.numberOfGlyphs {
+            let column = drawn.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            #expect(abs(column.height - style.lineHeight) < 0.01)
+            #expect(abs(typed.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY - column.minY) < 0.01)
+            #expect(abs(typed.location(forGlyphAt: glyph).y - drawn.location(forGlyphAt: glyph).y) < 0.01)
+        }
+        withExtendedLifetime(layout) {}
     }
 
     @Test func verticalSelectionAndCaretCoverEmInsteadOfLeading() throws {

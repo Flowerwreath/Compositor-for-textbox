@@ -238,9 +238,35 @@ struct VerticalTextLayout {
 
 /// Inspect TextKit's actual drawing matrices: upright glyphs use a centered em, sideways glyphs a font baseline.
 /// This also handles fallback fonts and mixed faces without a separate Unicode orientation table.
-nonisolated class VerticalEmLayoutManager: NSLayoutManager {
+nonisolated class VerticalEmLayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
     private var measuring = false
     private var emBounds = CGRect.null
+
+    override init() {
+        super.init()
+        delegate = self
+    }
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        delegate = self
+    }
+
+    /// TextKit sets a column's centerline by the faces in it: over a third of an em further along for one with a
+    /// sideways letter, or only a space, of a face made for horizontal text than for one of upright glyphs alone. Its
+    /// column can come out wider than the leading too. So columns of mixed faces ran into each other or drifted apart.
+    /// Every column gets the leading as its width and the centerline of upright glyphs; all its glyphs follow that line.
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
+                       lineFragmentUsedRect: UnsafeMutablePointer<NSRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
+        guard textContainer.layoutOrientation == .vertical, let textStorage else { return false }
+        let attributes = textStorage.attributes(at: characterIndexForGlyph(at: glyphRange.location), effectiveRange: nil)
+        guard let font = attributes[.font] as? NSFont, let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle,
+              paragraph.maximumLineHeight > 0 else { return false }
+        lineFragmentRect.pointee.size.height = paragraph.maximumLineHeight
+        lineFragmentUsedRect.pointee.size.height = paragraph.maximumLineHeight
+        baselineOffset.pointee = paragraph.maximumLineHeight - font.pointSize / 2
+        return true
+    }
 
     func measureEmBounds(for glyphs: NSRange) -> CGRect {
         emBounds = .null
@@ -643,11 +669,19 @@ extension EditorSession {
         let bounds = measured.isNull
             ? CGRect(x: 0, y: style.lineHeight - style.fontSize, width: 1, height: style.fontSize) : measured
         let offset = -bounds.minY, trailing = bounds.maxY - style.lineHeight
+        // A last column of other faces than the first can reach further, a sideways letter's descent past an upright em.
+        var lastTrailing = trailing
+        if layout.numberOfGlyphs > NSMaxRange(first) {
+            var last = NSRange(location: 0, length: 0)
+            let column = layout.lineFragmentRect(forGlyphAt: layout.numberOfGlyphs - 1, effectiveRange: &last)
+            let reach = layout.measureEmBounds(for: last)
+            if !reach.isNull { lastTrailing = reach.maxY - column.maxY }
+        }
         if empty { storage.setAttributedString(attributedText(style)) }
         container.size.height = max(1, size.width - 2 * padding - offset - trailing)
         layout.ensureLayout(for: container)
         return VerticalTextLayout(storage: storage, layoutManager: layout, container: container,
-                                  columnOffset: offset, trailingInset: trailing, columnSpacing: style.lineHeight,
+                                  columnOffset: offset, trailingInset: max(trailing, lastTrailing), columnSpacing: style.lineHeight,
                                   firstColumnWidth: bounds.height)
     }
 
